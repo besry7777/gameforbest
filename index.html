@@ -2,21 +2,21 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PARTY ขี้เหล้า </title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PARTY ขี้เหล้า - Enhanced</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
-<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 
 <style>
-/* ================= CSS (คงเดิมทั้งหมด) ================= */
 :root {
     --bg-color: #121212;
     --card-bg: #1e1e1e;
+    --card-bar: #171717;
     --primary: #00e676;
     --text-main: #ffffff;
     --text-muted: #b0b0b0;
     --danger: #ef5350;
     --warning: #ffca28;
+    --info: #42a5f5;
     --radius: 16px;
 }
 
@@ -24,594 +24,1114 @@
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     font-family: 'Sarabun', sans-serif;
-    touch-action: manipulation; 
+    touch-action: manipulation;
 }
 
-body {
-    background-color: var(--bg-color);
-    color: var(--text-main);
+html, body {
     margin: 0;
     padding: 0;
+    height: 100%;
     height: 100dvh;
-    display: flex;
-    flex-direction: column;
+    background-color: var(--bg-color);
+    color: var(--text-main);
     overflow: hidden;
 }
 
 #game-container {
-    flex: 1;
+    height: 100%;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    width: 100%;
-    max-width: 500px;
-    margin: 0 auto;
-    padding: 16px;
-    position: relative;
-    z-index: 1;
+    gap: 10px;
 }
 
+/* ===== Header (ไม่ทับกับตัวการ์ด) ===== */
 header {
     flex: 0 0 auto;
-    text-align: center;
-    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
 }
 
 h1 {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     margin: 0;
     font-weight: 800;
     letter-spacing: 1px;
     color: var(--primary);
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
+.header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.icon-pill {
+    background: #1e1e1e;
+    color: #ddd;
+    border: 1px solid #333;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.icon-pill:active { transform: scale(0.95); }
+
+/* ===== Display Card แยก 3 ชั้นชัดเจน ===== */
 .display-area {
     flex: 1 1 auto;
+    min-height: 0; /* สำคัญมาก: ป้องกัน flex ดันทะลุจอ */
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
     background-color: var(--card-bg);
     border-radius: var(--radius);
-    padding: 20px;
     border: 1px solid #333;
-    position: relative;
-    margin-bottom: 16px;
     overflow: hidden;
+}
+
+.card-topbar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--card-bar);
+    border-bottom: 1px solid #2c2c2c;
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #000;
+    background: #444;
+    opacity: 0;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 55%;
+}
+
+#count-display {
+    font-size: 0.75rem;
+    color: #9e9e9e;
+    background: #111;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #2a2a2a;
+    white-space: nowrap;
+}
+
+/* ส่วนกลางเลื่อนได้ ไม่ทับหัว-ท้ายแน่นอน */
+.card-body {
+    flex: 1 1 auto;
     min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card-content-wrap {
+    margin: auto 0; /* กึ่งกลางเมื่อเนื้อหาสั้น และเลื่อนได้ไม่ขาดหัวเมื่อเนื้อหายาว */
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
 }
 
 .big-instruction {
-    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-size: clamp(1.3rem, 5vw, 2rem);
     font-weight: 800;
     color: #fff;
     text-align: center;
     line-height: 1.4;
     width: 100%;
     word-wrap: break-word;
-    z-index: 2;
-    max-height: 60vh;
-    overflow-y: auto;
+    overflow-wrap: anywhere;
 }
 
-.category-badge {
-    display: inline-block;
-    padding: 6px 16px;
-    border-radius: 50px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 15px;
-    color: #000;
-    opacity: 0;
-    transition: opacity 0.3s;
+.card-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--card-bar);
+    border-top: 1px solid #2c2c2c;
+}
+
+.round-badge {
+    font-size: 0.72rem;
+    color: #888;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .hint-text {
-    margin-top: auto;
-    padding-top: 15px;
     color: var(--text-muted);
-    font-size: 0.8rem;
-    letter-spacing: 1px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
+    white-space: nowrap;
 }
 
-.pop-in { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+/* ===== Animations ===== */
+.pop-in { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 @keyframes popIn {
-    0% { transform: scale(0.8); opacity: 0; }
+    0% { transform: scale(0.85); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
 }
 .blur-anim { filter: blur(4px); opacity: 0.6; }
 
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+
+@keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-6px); }
+}
+
+/* ===== Controls ===== */
 .controls-area {
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+}
+
+.btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
 }
 
 .btn {
     width: 100%;
-    padding: 18px;
-    font-size: 1.3rem;
+    padding: 16px;
+    font-size: 1.2rem;
     border: none;
     border-radius: var(--radius);
     font-weight: 800;
     cursor: pointer;
     background-color: var(--primary);
     color: #000;
-    transition: transform 0.1s;
+    transition: transform 0.1s, opacity 0.2s;
 }
 .btn:active { transform: scale(0.97); }
-.btn:disabled { background-color: #333; color: #555; cursor: not-allowed; }
-.btn-secondary { background-color: #2c2c2c; color: #fff; font-size: 1rem; padding: 12px; }
-
-#count-display {
-    position: absolute; top: 10px; right: 10px;
-    font-size: 0.75rem; color: #666; background: #111;
-    padding: 4px 8px; border-radius: 6px;
-}
-#sound-toggle {
-    position: absolute; top: 10px; left: 10px;
-    background: transparent; color: #666; border: 1px solid #333;
-    border-radius: 20px; padding: 4px 10px; font-size: 0.7rem; cursor: pointer;
+.btn:disabled { background-color: #333; color: #666; cursor: not-allowed; }
+.btn-secondary {
+    background-color: #272727;
+    color: #fff;
+    font-size: 0.95rem;
+    padding: 11px 10px;
+    border: 1px solid #353535;
 }
 
-/* Mini Games Area */
+/* ===== Mini Games Area ===== */
 #special-game-area {
-    margin-top: 15px;
     width: 100%;
     display: none;
     flex-direction: column;
     align-items: center;
-    padding: 15px;
-    background: rgba(255,255,255,0.05);
+    padding: 14px;
+    background: rgba(255,255,255,0.04);
     border-radius: 12px;
-    border: 1px solid #444;
+    border: 1px solid #3a3a3a;
+    gap: 10px;
 }
 
 .game-btn {
     background: var(--danger);
     color: white;
     border: none;
-    padding: 12px 24px;
+    padding: 12px 20px;
     border-radius: 50px;
-    font-size: 1.1rem;
-    font-weight: bold;
+    font-size: 1.05rem;
+    font-weight: 800;
     cursor: pointer;
     width: 100%;
-    margin-bottom: 10px;
+    transition: transform 0.1s;
 }
+.game-btn:active { transform: scale(0.97); }
+.game-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .skip-btn {
     background: transparent;
-    border: 1px solid #666;
-    color: #888;
-    padding: 8px 16px;
+    border: 1px solid #555;
+    color: #aaa;
+    padding: 7px 14px;
     border-radius: 30px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     cursor: pointer;
-    margin-top: 5px;
 }
 
 .timer-text {
-    font-size: clamp(3rem, 10vw, 5rem);
+    font-size: clamp(2.5rem, 9vw, 4.2rem);
     font-weight: 800;
     color: var(--danger);
     font-variant-numeric: tabular-nums;
-    margin: 10px 0;
+    line-height: 1.1;
 }
 
-/* Wire Buttons for Bomb Game */
 .wire-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     width: 100%;
+    padding: 10px;
+    background: #2b2b2b;
+    border-radius: 10px;
+    border: 3px solid #444;
 }
 .wire-btn {
-    height: 60px;
+    height: 54px;
     border-radius: 8px;
-    border: 3px solid rgba(255,255,255,0.2);
     cursor: pointer;
-    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    border: none;
+    box-shadow: 0 4px #000, inset 0 -4px rgba(0,0,0,0.25);
+    transition: transform 0.15s, opacity 0.2s;
 }
 
-/* Modal History */
+.game-input {
+    width: 85%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid var(--primary);
+    text-align: center;
+    font-size: 1.5rem;
+    background: #0d0d0d;
+    color: #fff;
+    outline: none;
+}
+
+/* ===== Modals ===== */
 .modal-overlay {
-    position: fixed; top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.8);
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.82);
     backdrop-filter: blur(3px);
     z-index: 100;
-    display: flex; justify-content: center; align-items: flex-end;
-    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
 }
 .modal-overlay.active { opacity: 1; pointer-events: all; }
+
 .modal-content {
-    background: #252525;
-    width: 100%; max-width: 500px; height: 70vh;
+    background: #222;
+    width: 100%;
+    max-width: 520px;
+    max-height: 82dvh;
     border-radius: 20px 20px 0 0;
-    display: flex; flex-direction: column;
-    transform: translateY(100%); transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 0.28s ease;
+    overflow: hidden;
 }
 .modal-overlay.active .modal-content { transform: translateY(0); }
+
 .modal-header {
-    padding: 15px 20px; border-bottom: 1px solid #333;
-    display: flex; justify-content: space-between; align-items: center;
+    flex: 0 0 auto;
+    padding: 14px 18px;
+    border-bottom: 1px solid #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
-.modal-header h2 { margin: 0; font-size: 1.2rem; color: #fff; }
-.close-modal { background: none; border: none; color: #aaa; font-size: 1.5rem; }
-.history-list { flex: 1; overflow-y: auto; padding: 0; margin: 0; list-style: none; }
-.history-item {
-    padding: 15px 20px; border-bottom: 1px solid #333;
-    font-size: 0.9rem; display: flex; align-items: flex-start; color: #ddd;
-}
-.history-tag {
-    font-size: 0.65rem; padding: 2px 6px; border-radius: 4px;
-    margin-right: 8px; color: #000; font-weight: bold; white-space: nowrap; margin-top: 3px;
+.modal-header h2 { margin: 0; font-size: 1.15rem; color: #fff; }
+.close-modal {
+    background: #333;
+    border: none;
+    color: #ddd;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
 }
 
-/* Round indicator */
-.round-badge {
-    position: absolute; bottom: 10px; left: 10px;
-    font-size: 0.7rem; color: #555; background: #111;
-    padding: 3px 8px; border-radius: 6px;
+.modal-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
+
+.history-list { flex: 1 1 auto; overflow-y: auto; padding: 0; margin: 0; list-style: none; }
+.history-item {
+    padding: 13px 18px;
+    border-bottom: 1px solid #303030;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: flex-start;
+    color: #ddd;
+    gap: 8px;
+}
+.history-tag {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: #000;
+    font-weight: 800;
+    white-space: nowrap;
+    margin-top: 2px;
+}
+
+/* Settings Sections */
+.setting-box {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.setting-box h3 {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--primary);
+}
+.setting-desc {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #aaa;
+    line-height: 1.4;
+}
+.field-input, .field-textarea, .field-select {
+    width: 100%;
+    background: #101010;
+    border: 1px solid #3a3a3a;
+    color: #fff;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.9rem;
+    outline: none;
+}
+.field-textarea { min-height: 80px; resize: vertical; }
+.toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+.small-btn {
+    background: var(--primary);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+.small-btn.secondary { background: #333; color: #fff; }
+.small-btn.danger { background: #4a1e1e; color: #ff8a80; }
+.status-msg { font-size: 0.8rem; color: var(--warning); min-height: 18px; }
+
+/* Toast notification */
+#toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #222;
+    color: #fff;
+    border: 1px solid var(--primary);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    z-index: 200;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 
 <body>
 
+<div id="toast"></div>
+
 <div id="game-container">
     <header>
         <h1>PARTY HS</h1>
+        <div class="header-actions">
+            <button class="icon-pill" id="sound-toggle">🔊 เสียง</button>
+            <button class="icon-pill" id="settings-btn">⚙️ คลังคำท้า</button>
+        </div>
     </header>
 
     <div class="display-area">
-        <button id="sound-toggle">🔊 เปิดเสียง</button>
-        <div id="count-display"></div>
-
-        <div id="category-badge" class="category-badge">CATEGORY</div>
-        
-        <div class="big-instruction" id="wheel-result">
-            พร้อมแล้วกดเลย!
+        <div class="card-topbar">
+            <div id="category-badge" class="category-badge">READY</div>
+            <div id="count-display">พร้อมเล่น</div>
         </div>
 
-        <div id="special-game-area"></div>
+        <div class="card-body" id="card-body">
+            <div class="card-content-wrap">
+                <div class="big-instruction" id="wheel-result">
+                    พร้อมแล้วกดสุ่มเลย! 🍻
+                </div>
+                <div id="special-game-area"></div>
+            </div>
+        </div>
 
-        <div class="hint-text" id="hint-label">MINI-GAMES + QUESTIONS</div>
-        <div class="round-badge" id="round-badge"></div>
+        <div class="card-footer">
+            <div class="round-badge" id="round-badge"></div>
+            <div class="hint-text" id="hint-label">MINI-GAMES + INFINITE</div>
+        </div>
     </div>
 
     <div class="controls-area">
-        <button class="btn" id="spin-btn" onclick="startSpin()">🎮 สุ่มเกม</button>
-        <button class="btn btn-secondary" onclick="openHistory()">📜 ดูประวัติ</button>
+        <button class="btn" id="spin-btn">🎮 สุ่มเกม / คำท้า</button>
+        <div class="btn-row">
+            <button class="btn btn-secondary" id="history-btn">📜 ประวัติ</button>
+            <button class="btn btn-secondary" id="quick-deck-btn">✨ เติมคำท้า / ชื่อเพื่อน</button>
+        </div>
     </div>
 </div>
 
+<!-- Modal ประวัติ -->
 <div class="modal-overlay" id="historyModal">
     <div class="modal-content">
         <div class="modal-header">
             <h2>📜 ประวัติย้อนหลัง</h2>
-            <button class="close-modal" onclick="closeHistory()">✕</button>
+            <button class="close-modal" data-close="historyModal">✕</button>
         </div>
         <ul class="history-list" id="historyListDisplay"></ul>
     </div>
 </div>
 
-<audio id="clickSound" src="click.mp3"></audio>
-<audio id="resultSound" src="result.mp3"></audio>
-<audio id="alarmSound" src="alarm.mp3"></audio>
-<audio id="gunSound" src="gun.mp3"></audio>
-<audio id="bangSound" src="bang.wav"></audio>
+<!-- Modal คลังคำท้า / สุ่มไม่จำกัด / AI -->
+<div class="modal-overlay" id="deckModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>⚙️ คลังคำท้า &amp; โหมดไม่จำกัด</h2>
+            <button class="close-modal" data-close="deckModal">✕</button>
+        </div>
+        <div class="modal-body">
+
+            <!-- 1. โหมดผสมคำท้าอัตโนมัติ + ชื่อเพื่อน -->
+            <div class="setting-box">
+                <h3>♾️ 1. ระบบผสมคำท้าอัตโนมัติ (Offline ไม่จำกัด)</h3>
+                <p class="setting-desc">สุ่มจับคู่ท่าทาง เป้าหมาย โหวต และกฎพิเศษ สร้างคำท้าใหม่ได้หลายพันแบบโดยไม่ต้องพิมพ์เอง</p>
+                <label class="toggle-row">
+                    <span>เปิดใช้ระบบผสมคำท้าอัตโนมัติ</span>
+                    <input type="checkbox" id="proc-toggle" checked style="width:20px; height:20px;">
+                </label>
+                <label class="setting-desc" for="players-input">ใส่ชื่อเพื่อนในวง (คั่นด้วยลูกน้ำ , เช่น กอล์ฟ, มายด์, บอส) — ไม่ใส่ก็ได้:</label>
+                <input type="text" id="players-input" class="field-input" placeholder="เช่น บอส, แนน, ฟลุ๊ค, มิ้น">
+                <button class="small-btn" id="save-players-btn">บันทึกการตั้งค่า</button>
+            </div>
+
+            <!-- 2. เพิ่มคำถามผ่านหน้าเว็บ / Google Sheet CSV -->
+            <div class="setting-box">
+                <h3>📋 2. วางคำท้าเพิ่ม หรือดึงจาก Google Sheets</h3>
+                <p class="setting-desc">วางข้อความ 1 บรรทัด = 1 คำท้า (จะถูกบันทึกไว้ในเครื่องถาวร)</p>
+                <textarea id="custom-lines-input" class="field-textarea" placeholder="ใครมาช้าสุดวันนี้ → ยก!&#10;ห้ามพูดคำว่า 'ไม่' จนถึงตาหน้า"></textarea>
+                <div style="display:flex; gap:8px;">
+                    <button class="small-btn" id="add-custom-btn" style="flex:1;">➕ เพิ่มเข้ากอง</button>
+                    <button class="small-btn danger" id="clear-custom-btn">ล้างคำท้าที่เพิ่มเอง</button>
+                </div>
+                <hr style="border:none; border-top:1px solid #333; width:100%; margin:4px 0;">
+                <p class="setting-desc">หรือวางลิงก์ Google Sheets (เผยแพร่เป็น CSV) / JSON URL:</p>
+                <input type="url" id="sheet-url-input" class="field-input" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv">
+                <button class="small-btn secondary" id="import-url-btn">🌐 ดึงคำท้าจากลิงก์</button>
+                <div class="status-msg" id="custom-status"></div>
+            </div>
+
+            <!-- 3. AI เสกคำท้า (Optional) -->
+            <div class="setting-box">
+                <h3>🤖 3. ให้ AI คิดคำท้าเพิ่มสดๆ (Optional)</h3>
+                <p class="setting-desc">ใส่ Gemini API Key (เก็บไว้เฉพาะในเครื่องคุณ) เพื่อสุ่มสร้างชุดคำท้าไทยใหม่ๆ 20 ข้อทันที</p>
+                <input type="password" id="gemini-key-input" class="field-input" placeholder="วาง Gemini API Key (AIza...)">
+                <select id="ai-vibe-select" class="field-select">
+                    <option value="ฮาๆ กวนประสาท สนุกสนานกับเพื่อนสนิท">แนว: ฮาๆ กวนประสาท</option>
+                    <option value="สารภาพความลับ เรื่องความรัก แฟนเก่า และคนแอบชอบ">แนว: สารภาพความลับ / ความรัก</option>
+                    <option value="สายโหด ท้าทำท่าทางแปลกๆ แข่งกันในวงเหล้า">แนว: สายโหด ท้าทำท่า</option>
+                    <option value="กฎพิเศษในวงเหล้า และโหวตชี้ตัวเพื่อน">แนว: กฎพิเศษ + โหวตชี้ตัว</option>
+                </select>
+                <button class="small-btn" id="ai-generate-btn">✨ เสกคำท้าใหม่ 20 ข้อด้วย AI</button>
+                <div class="status-msg" id="ai-status"></div>
+            </div>
+
+            <div class="setting-box">
+                <h3>🔄 จัดการกองไพ่</h3>
+                <div id="deck-summary" class="setting-desc"></div>
+                <button class="small-btn secondary" id="reset-deck-btn">รีเซ็ตกองไพ่ทั้งหมดเริ่มรอบใหม่</button>
+            </div>
+
+        </div>
+    </div>
+</div>
 
 <script>
-// =================== 1. ข้อมูลเกม ===================
+// =================== 1. ระบบเสียง Web Audio API (เสถียร 100% ไม่ต้องพึ่งไฟล์ mp3) ===================
+const SFX = (() => {
+    let ctx = null;
+    function getCtx() {
+        if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+    }
 
+    function tone(freq, duration, type = 'sine', gainVal = 0.15, endFreq = null) {
+        if (!soundEnabled) return;
+        const c = getCtx();
+        if (!c) return;
+        try {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, c.currentTime);
+            if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, c.currentTime + duration);
+            gain.gain.setValueAtTime(gainVal, c.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start();
+            osc.stop(c.currentTime + duration);
+        } catch (_) {}
+    }
+
+    function noise(duration = 0.25, gainVal = 0.25) {
+        if (!soundEnabled) return;
+        const c = getCtx();
+        if (!c) return;
+        try {
+            const bufferSize = c.sampleRate * duration;
+            const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+            const src = c.createBufferSource();
+            src.buffer = buffer;
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(gainVal, c.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+            src.connect(gain);
+            gain.connect(c.destination);
+            src.start();
+        } catch (_) {}
+    }
+
+    return {
+        click: () => tone(520, 0.05, 'triangle', 0.12, 300),
+        result: () => {
+            tone(523.25, 0.12, 'triangle', 0.16);
+            setTimeout(() => tone(659.25, 0.12, 'triangle', 0.16), 90);
+            setTimeout(() => tone(783.99, 0.22, 'triangle', 0.18), 180);
+        },
+        alarm: () => {
+            tone(880, 0.14, 'square', 0.12);
+            setTimeout(() => tone(880, 0.14, 'square', 0.12), 180);
+            setTimeout(() => tone(1046, 0.25, 'square', 0.14), 360);
+        },
+        gun: () => tone(180, 0.08, 'sawtooth', 0.14, 90),
+        bang: () => {
+            noise(0.35, 0.3);
+            tone(120, 0.3, 'sawtooth', 0.25, 35);
+        }
+    };
+})();
+
+// =================== 2. ตัวจัดการ Timer กลาง (กันบั๊ก Timer ค้าง/ชนกัน) ===================
+const TimerManager = (() => {
+    const intervals = new Set();
+    const timeouts = new Set();
+    let session = 0;
+
+    return {
+        getSession: () => session,
+        nextSession: () => {
+            TimerManager.clearAll();
+            session++;
+            return session;
+        },
+        setInterval: (fn, ms) => {
+            const mySession = session;
+            const id = setInterval(() => {
+                if (mySession !== session) { clearInterval(id); return; }
+                fn();
+            }, ms);
+            intervals.add(id);
+            return id;
+        },
+        setTimeout: (fn, ms) => {
+            const mySession = session;
+            const id = setTimeout(() => {
+                timeouts.delete(id);
+                if (mySession !== session) return;
+                fn();
+            }, ms);
+            timeouts.add(id);
+            return id;
+        },
+        clearAll: () => {
+            intervals.forEach(clearInterval);
+            timeouts.forEach(clearTimeout);
+            intervals.clear();
+            timeouts.clear();
+        }
+    };
+})();
+
+// =================== 3. ข้อมูลเกมและคำถามตั้งต้น ===================
 const allSpecialGames = [
-    { t: "เริ่มจับเวลา 40 วิ ใครเปล่งเสียงก่อน → จัดการดื่ม 1 ครั้ง", c: "MINI GAME", color: "#ffca28", type: "timer", time: 40 },
-    { t: "หยุดเวลาที่ 5.00 วิ (±0.10) ใครพลาดดื่ม!", c: "SKILL", color: "#42a5f5", type: "stopwatch", target: 5.00, range: 0.10 },
+    { t: "เริ่มจับเวลา 40 วิ ใครเปล่งเสียงก่อน → ดื่ม 1 ครั้ง!", c: "MINI GAME", color: "#ffca28", type: "timer", time: 40 },
+    { t: "หยุดเวลาที่ 5.00 วิ (±0.15) ใครพลาดดื่ม!", c: "SKILL", color: "#42a5f5", type: "stopwatch", target: 5.00, range: 0.15 },
     { t: "ส่งมือถือวนไป กดเหนี่ยวไก..ใครโดนดื่ม!", c: "LUCK", color: "#ef5350", type: "roulette" },
     { t: "เลือกตัดสายไฟ 1 เส้น...ใครทำระเบิดดื่ม!", c: "BOMB", color: "#ef5350", type: "bomb" },
     { t: "เกมความจำ! จำเลขให้ดี ทายผิดดื่ม!", c: "MEMORY", color: "#ab47bc", type: "memory" },
-    { t: "สุ่ม A ถึง Z ใครมีในชื่อจริง ดื่ม!", c: "NAME", color: "#00ccff", type: "alphabet" },
+    { t: "สุ่ม A ถึง Z ใครมีในชื่อจริง/ชื่อเล่น ดื่ม!", c: "NAME", color: "#00ccff", type: "alphabet" },
     { t: "จำลำดับสีให้ทัน! (Simon Says)", c: "MEMORY", color: "#e91e63", type: "simon" },
     { t: "หมุนขวดวัดดวง! (ชี้ใครดื่ม)", c: "LUCK", color: "#8bc34a", type: "bottle" },
-    { t: "บวกลบเลขไหล! (เช่น 2+3-1=?)", c: "MATH", color: "#607d8b", type: "chainmath" },
-    { t: "สงครามจิ้มจอ! (2 คนช่วยกันจิ้ม)", c: "BATTLE", color: "#ff1744", type: "tapwar" },
+    { t: "บวกลบเลขด่วน! คิดช้าหรือผิดดื่ม!", c: "MATH", color: "#90a4ae", type: "chainmath" },
+    { t: "สงครามจิ้มจอ! (2 คนช่วยกันรัว)", c: "BATTLE", color: "#ff5252", type: "tapwar" }
 ];
 
-// =================== 110 คำถาม/ท้าทาย ===================
-const allQuestions = [
-    // ใครเคย...
+const baseQuestions = [
     { t: "ใครเคยโทรหาแฟนเก่าตอนเมา → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยนอนหลับในห้องน้ำ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยส่ง แชท ผิดคน → ยก!", c: "ใครเคย", color: "#ff6b6b" },
+    { t: "ใครเคยส่งแชทผิดคน → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยร้องไห้เพราะสัตว์ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยโกหกพ่อแม่ว่าค้างบ้านเพื่อน → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยถ่ายรูปอาหารก่อนกิน → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยหัวเราะเสียงดังที่สุด → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยทำของหล่นในร้านสะดวกซื้อแล้วแกล้งทำเป็นไม่รู้ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยฝันว่าตกจากที่สูงแล้วสะดุ้งตื่น → ยก!", c: "ใครเคย", color: "#ff6b6b" },
+    { t: "ใครเคยทำของหล่นในร้านสะดวกซื้อแล้วแกล้งไม่รู้ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยกดถูกใจโพสต์เก่ามากของคนที่ชอบ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครนอนดึกเกิน 3 ทุ่มทุกวันในสัปดาห์นี้ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยหัวเราะคนล้มแล้วค่อยถามว่าเป็นไง → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยแกล้งทำเป็นว่าไม่ได้ยินเวลาถูกเรียก → ยก!", c: "ใครเคย", color: "#ff6b6b" },
+    { t: "ใครเคยแกล้งทำเป็นไม่ได้ยินเวลาถูกเรียก → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยอ่านแชทแล้วไม่ตอบเกิน 1 วัน → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยกินข้าวคนเดียวในร้านอาหารหรู → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยขโมยกินของในตู้เย็นบ้านคนอื่น → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยแพนิกเพราะหาโทรศัพท์ไม่เจอทั้งที่อยู่ในมือ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครชื่อเนย → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    { t: "ใครเคยกลัวเข้าห้องน้ำเพราะมืด → ยก!", c: "ใครเคย", color: "#ff6b6b" },
+    { t: "ใครเคยแพนิกหาโทรศัพท์ทั้งที่อยู่ในมือ → ยก!", c: "ใครเคย", color: "#ff6b6b" },
     { t: "ใครเคยพิมพ์ข้อความไปแล้วลบทิ้งก่อนส่ง → ยก!", c: "ใครเคย", color: "#ff6b6b" },
-    // ใครใส่...
     { t: "ใครใส่ชุดเดิม 2 วันติด → ยก!", c: "ใครใส่", color: "#ffa94d" },
     { t: "ใครใส่รองเท้าผิดข้างออกจากบ้านมาแล้ว → ยก!", c: "ใครใส่", color: "#ffa94d" },
-    { t: "ใครใส่เสื้อในออกนอก → ยก!", c: "ใครใส่", color: "#ffa94d" },
     { t: "ใครใส่กางเกงนอนมาที่นี่ → ยก!", c: "ใครใส่", color: "#ffa94d" },
-    { t: "ใครใส่แว่นแต่สายตาดีปกติ → ยก!", c: "ใครใส่", color: "#ffa94d" },
-    { t: "ใครใส่เสื้อเด่นสุด → ยก!", c: "ใครใส่", color: "#ffa94d" },
-    { t: "ใครใส่กางเกงขาดมาแบบตั้งใจ → ยก!", c: "ใครใส่", color: "#ffa94d" },
-    { t: "หมดวง → ยก!", c: "ล้างคอ", color: "#ffa94d" },
-    // ท้าทาย ทำท่า
+    { t: "ใครใส่เสื้อเด่นสุดในวง → ยก!", c: "ใครใส่", color: "#ffa94d" },
+    { t: "หมดวง → ยกล้างคอพร้อมกัน!", c: "มหกรรม", color: "#00e676" },
     { t: "ทำท่าวิ่งอยู่กับที่ 5 วิ ไม่ทำ → ยก 1 ครั้ง!", c: "ท้าทาย", color: "#51cf66" },
     { t: "ทำหน้าโกรธสุดๆ ค้างไว้ 3 วิ ไม่ทำ → ยก 1 ครั้ง!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "ทำท่า 'รำวง' 5 วิ ไม่ทำ → ยก 1 ครั้ง!", c: "ท้าทาย", color: "#51cf66" },
+    { t: "ทำท่ารำวง 5 วิ ไม่ทำ → ยก 1 ครั้ง!", c: "ท้าทาย", color: "#51cf66" },
     { t: "พูดชื่อตัวเองย้อนหลัง ไม่ได้ → ยก!", c: "ท้าทาย", color: "#51cf66" },
     { t: "ทำเสียงสัตว์ที่คนข้างๆ บอก ไม่ยอมทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
     { t: "กอดคนซ้ายมือ 3 วิ ไม่ยอม → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "ลุกขึ้นยืนแล้วปรบมือ 10 ครั้ง ไม่ทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "พูดคำว่า 'ฉันรักทุกคน' ดังๆ ไม่พูด → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "แลบลิ้นออกค้างไว้ 3 วิ ไม่ทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "นับ 1 ถึง 20 เร็วสุดๆ ไม่ถึง 5 วิ → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "ทำท่า selfie ค้างไว้ 5 วิ ไม่ทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
     { t: "ส่งจูบ 3 ครั้งให้คนตรงข้าม ไม่ยอม → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "ทำท่าแมวเดินรอบวง 1 รอบ ไม่ทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "ร้องเพลงชาติ 4 บรรทัดแรก ได้ไม่ครบ → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    { t: "ทำท่าพรีเซนต์สินค้า 5 วิ ไม่ทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
-    // โดน...
-    { t: "ใครเคยโดนครูจับได้ว่าคุยในห้อง → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครเคยโดนบอกเลิกทางไลน์ → ยก!", c: "โดน", color: "#cc5de8" },
+    { t: "ทำท่าพรีเซนต์สินค้า (หยิบของใกล้ตัว) 5 วิ ไม่ทำ → ยก!", c: "ท้าทาย", color: "#51cf66" },
+    { t: "ใครเคยโดนบอกเลิกทางแชท → ยก!", c: "โดน", color: "#cc5de8" },
     { t: "ใครเคยโดนนกขี้ใส่ → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครเคยทำท่าใกล้องวงจรปิด → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครเคยโดนแฟนของคนอื่นแอบชอบ → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครเคยโดนเพื่อนวางแผนเซอร์ไพรส์แล้วรู้ก่อน → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครเคยโดนใส่ข้อมูลปลอมในกลุ่มเพื่อน → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครจอดรถขวาง → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครตื่นสายไปเรียนสาย → ยก!", c: "โดน", color: "#cc5de8" },
-    { t: "ใครน่ารักสุดในวง → ยก!", c: "โดน", color: "#cc5de8" },
-    // ถ้า...
+    { t: "ใครตื่นสายไปเรียน/ทำงานสายอาทิตย์นี้ → ยก!", c: "โดน", color: "#cc5de8" },
     { t: "คนที่นอนดึกที่สุดในสัปดาห์นี้ → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่แกล้งทำตัวยุ่งเพื่อหนีงานบ้าน → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่ไม่ได้ออกกำลังกายทั้งเดือน → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่กิน delivery มากกว่า 3 ครั้งสัปดาห์นี้ → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่มีรูปเซลฟี่มากกว่า 50 รูปในโทรศัพท์ → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่ยังไม่ได้ซักผ้ามา 2 อาทิตย์ → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่เคยปิดเสียงกลุ่มแชท → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่อ่านหนังสือไม่ถึง 1 เล่มต่อปี → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่มีหนี้บัตรเครดิต → ยก!", c: "ถ้า", color: "#339af0" },
-    { t: "คนที่กินขนมก่อนกินข้าว → ยก!", c: "ถ้า", color: "#339af0" },
-    // สารภาพ
-    { t: "ใครเคยแกล้งทำเป็นป่วยเพื่อหนีงาน/เรียน → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยแอบดูโทรศัพท์แฟน/เพื่อน → ยก!", c: "สารภาพ", color: "#f06595" },
+    { t: "คนที่ยังไม่ได้ซักผ้าเกิน 1 อาทิตย์ → ยก!", c: "ถ้า", color: "#339af0" },
+    { t: "ใครเคยแกล้งป่วยเพื่อหนีงาน/เรียน → ยก!", c: "สารภาพ", color: "#f06595" },
     { t: "ใครเคยบอกว่าออกมาแล้วแต่จริงๆ ยังอยู่บ้าน → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยลอกการบ้านหรือ copy งานส่ง → ยก!", c: "สารภาพ", color: "#f06595" },
     { t: "ใครเคยแกล้งหัวเราะทั้งที่ไม่ขำ → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยพูดถึงลับหลังแล้วถูกได้ยิน → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยอ้างว่าของมาแต่จริงๆ ซื้อเอง → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยแกล้งทำเป็นไม่รู้จักคนที่รู้จัก → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยอ่านไดอารี่หรือของส่วนตัวคนอื่น → ยก!", c: "สารภาพ", color: "#f06595" },
-    { t: "ใครเคยบอกว่ากำลังจะไปแต่ไม่ไป → ยก!", c: "สารภาพ", color: "#f06595" },
-    // มหกรรม
-    { t: "ทุกคนดื่มพร้อมกัน! สุขภาพดีทุกคน! 🥂", c: "มหกรรม", color: "#00e676" },
-    { t: "คนที่นั่งใกล้ประตูที่สุด → ยก 2 ครั้ง!", c: "มหกรรม", color: "#00e676" },
-    { t: "คนที่สวมเสื้อสีเข้มที่สุด → ยก!", c: "มหกรรม", color: "#00e676" },
     { t: "คนที่โทรศัพท์แบตเหลือน้อยที่สุด → ยก!", c: "มหกรรม", color: "#00e676" },
-    { t: "คนเกิดวันที่เร็วที่สุดในปี → ยก!", c: "มหกรรม", color: "#00e676" },
-    { t: "คนที่ผมยาวที่สุดในวง → ยก!", c: "มหกรรม", color: "#00e676" },
-    { t: "คนที่รองเท้าเบอร์ใหญ่ที่สุด → ยก!", c: "มหกรรม", color: "#00e676" },
-    { t: "คนที่ตัวสูงที่สุด → ยก!", c: "มหกรรม", color: "#00e676" },
     { t: "คนที่อายุมากที่สุดในวง → ยก 2 ครั้ง รุ่นใหญ่ต้องแข็ง!", c: "มหกรรม", color: "#00e676" },
     { t: "คนที่ตัวเล็กที่สุด → ยกครึ่งแก้วก็พอ! 🫶", c: "มหกรรม", color: "#00e676" },
-    // ฮา
-    { t: "บอกชื่อตัวเองแต่ออกเสียงสระผิดทั้งหมด ทำไม่ได้ → ยก!", c: "ฮา", color: "#ffd43b" },
-    { t: "ทำหน้า 'วาว' ค้างไว้ 5 วิ แล้วถ่ายรูป ไม่ยอม → ยก!", c: "ฮา", color: "#ffd43b" },
     { t: "ร้องเพลงที่ชอบ 10 วิ ร้องไม่ได้ → ยก!", c: "ฮา", color: "#ffd43b" },
-    { t: "แสดงท่าเต้นที่ชอบ 5 วิ ไม่ยอม → ยก!", c: "ฮา", color: "#ffd43b" },
-    { t: "พูด 'ฉันเป็นแมวน้ำ' แบบจริงจัง ไม่ยอม → ยก!", c: "ฮา", color: "#ffd43b" },
-    { t: "ทำเสียงหัวเราะของวิลเลจพีเพิล ไม่ยอม → ยก!", c: "ฮา", color: "#ffd43b" },
-    { t: "บอกที่ตั้งของข้อศอกโดยไม่พูดว่าข้อศอก ไม่ได้ → ยก!", c: "ฮา", color: "#ffd43b" },
-    { t: "ชี้ไปทางซ้าย 3 ครั้งและบอกว่า 'ขวา' ทำไม่ได้ → ยก!", c: "ฮา", color: "#ffd43b" },
-    // สถานการณ์
+    { t: "พูด 'ฉันเป็นแมวน้ำ' แบบหน้าจริงจัง ไม่ยอม → ยก!", c: "ฮา", color: "#ffd43b" },
+    { t: "ชี้ไปทางซ้าย 3 ครั้งแต่พูดว่า 'ขวา' ทำพลาด → ยก!", c: "ฮา", color: "#ffd43b" },
     { t: "ใครเคยตกหลุมรักเพื่อนสนิท → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    { t: "ใครเคย like รูป ex ตัวเองหลังจากเลิกกันมากกว่าปี → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    { t: "ใครเคยส่งข้อความหา crush แล้วไม่ได้รับตอบ → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    { t: "ใครมีแมวหรือสุนัขมากกว่า 2 ตัว → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    { t: "ใครเคยเที่ยวต่างประเทศ 3 ประเทศขึ้นไป → ยก!", c: "สถานการณ์", color: "#74c0fc" },
     { t: "ใครไม่มีแฟนมากกว่า 1 ปีแล้ว → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    { t: "ใครแซ่มาคนเดียวไม่ได้มาเป็นกลุ่ม → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    { t: "ใครเป็นลูกคนเดียวในบ้าน → ยก!", c: "สถานการณ์", color: "#74c0fc" },
-    // ดวง
-    { t: "ใครเกิดราศีมังกรหรือมีน → ยก!", c: "ดวง", color: "#a9e34b" },
     { t: "ใครเกิดเดือนคู่ (2,4,6,8,10,12) → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครเลขบัตรประชาชนลงท้ายด้วยเลขคี่ → ยก!", c: "ดวง", color: "#a9e34b" },
     { t: "ใครชื่อจริงมีพยัญชนะ ก, ข, ค → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครเบอร์โทรลงท้าย 5 หรือ 9 → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครชื่อ 3 พยางค์ขึ้นไป → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครเกิดในช่วงฤดูหนาว (พ.ย. - ม.ค.) → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครเลขโปรดเป็นเลขคู่ → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครชื่อเล่นมีตัวอักษรไม่เกิน 2 พยางค์ → ยก!", c: "ดวง", color: "#a9e34b" },
-    { t: "ใครเกิดวันจันทร์ → ยก!", c: "ดวง", color: "#a9e34b" },
+    { t: "ใครเบอร์โทรลงท้าย 5 หรือ 9 → ยก!", c: "ดวง", color: "#a9e34b" }
 ];
 
-// =================== 2. ตัวแปรระบบ ===================
+// =================== 4. Procedural Challenge Generator (สุ่มผสมได้หลายพันแบบ) ===================
+const ProceduralGen = (() => {
+    const recentSet = new Set();
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
-// กองไพ่
+    const genericTargets = [
+        "คนถือมือถือตอนนี้", "คนขวามือของคุณ", "คนซ้ายมือของคุณ",
+        "คนนั่งตรงข้ามคุณ", "คนที่ใส่เสื้อสีเข้มสุด", "คนที่แบตมือถือเยอะสุด",
+        "คนที่พูดน้อยสุดในวง", "คนที่หัวเราะดังสุดวันนี้", "คนที่มาถึงช้าสุด",
+        "คนที่แก้วเหลือน้อยสุด", "คนที่เพิ่งจับมือถือล่าสุด", "คนที่ผมสั้นสุดในวง"
+    ];
+
+    const actions = [
+        "ทำเสียงสัตว์ที่คนข้างๆ เลือกให้",
+        "ชมคนซ้ายมือแบบจริงจัง 3 อย่างห้ามขำ",
+        "เต้นท่าติ๊กต๊อกหรือท่ามั่วๆ",
+        "ทำหน้าหล่อ/สวยสุดชีวิตให้เพื่อนถ่ายรูป",
+        "พูดเล่าเรื่องวันนี้อย่างกับเป็นนักข่าวช่องดัง",
+        "ทำท่าโฆษณาแก้วเหล้าในมือให้ดูแพงที่สุด",
+        "จ้องตากับคนตรงข้ามโดยห้ามยิ้มและห้ามกระพริบตา",
+        "ร้องเพลงฮิตท่อนฮุคแบบไม่ดูเนื้อ",
+        "พูดชมตัวเอง 3 ประโยคแบบมั่นหน้าที่สุด",
+        "เลียนแบบท่าทางของคนในวง 1 คนให้เพื่อนทาย",
+        "นับถอยหลังจาก 20 ลงมา 1 แบบเร็วที่สุด",
+        "พูดลิ้นพันกันคำว่า 'ระนอง ระยอง ยะลา' 3 รอบรวด",
+        "ทำท่ายืนกระต่ายขาเดียวแล้วยกมือไหว้รอบวง",
+        "เล่าเรื่องน่าอายที่สุดในชีวิตภายใน 1 ประโยค",
+        "เปิดรูปสุดท้ายในแกลเลอรี่ให้คนในวงดู (ไม่นับสกรีนช็อต)"
+    ];
+
+    const durations = ["5 วินาที", "7 วินาที", "10 วินาที", "จนกว่าเพื่อนจะพอใจ"];
+    const penalties = ["ดื่ม 1 อึก!", "ยกครึ่งแก้ว!", "ดื่ม 1 แก้ว!", "ดื่ม 2 อึกติด!"];
+
+    const voteTraits = [
+        "มีโอกาสโทรหาแฟนเก่าตอนเมามากที่สุด",
+        "สายเปย์ที่สุดในวง",
+        "เมาแล้วนิสัยเปลี่ยนมากที่สุด",
+        "ขี้งอนที่สุดในกลุ่ม",
+        "ตื่นสายเป็นประจำที่สุด",
+        "มีโอกาสติดเกาะแล้วรอดคนแรก",
+        "เจ้าชู้เงียบที่สุดในวง",
+        "ติดโซเชียล/มือถือมากที่สุด",
+        "โกหกไม่เนียนที่สุด",
+        "น่าจะรวยคนแรกในกลุ่ม",
+        "ใช้เงินเก่งที่สุดในวง",
+        "ขับรถซิ่งหรือหลงทางเก่งที่สุด",
+        "ขี้บ่นที่สุดเวลาอยู่ด้วยกัน",
+        "มีโอกาสไปสายงานแต่งตัวเอง"
+    ];
+
+    const rules = [
+        "ห้ามพูดคำว่า 'กู/มึง' จนกว่าจะถึงตาตัวเองรอบหน้า ใครหลุด → ดื่ม!",
+        "ห้ามใช้มือขวาหยิบแก้วจนกว่าจะวนครบ 1 รอบ ใครลืม → ดื่ม!",
+        "ห้ามชี้หน้าใครด้วยนิ้วชี้ 2 รอบถัดไป ใครเผลอ → ดื่ม!",
+        "ห้ามพูดคำว่า 'ไม่' จนกว่าจะจบ 3 ตาถัดไป ใครพูด → ดื่ม!",
+        "ก่อนดื่มทุกครั้งต้องพูดว่า 'เพื่อสุขภาพ!' ใครลืม → เพิ่มอีก 1 อึก!",
+        "ห้ามวางศอกบนโต๊ะจนกว่าจะถึงเกมถัดไป ใครเผลอ → ดื่ม!",
+        "ห้ามเรียกชื่อเล่นเพื่อน ให้เรียก 'ท่าน' นำหน้า 2 รอบ ใครพลาด → ดื่ม!",
+        "ทุกคนห้ามจับมือถือจนกว่าจะสุ่มรอบถัดไป ใครจับก่อน → ดื่ม!"
+    ];
+
+    const categoriesFast = [
+        "ชื่อผลไม้", "ยี่ห้อรถ", "จังหวัดในภาคอีสาน", "ชื่อสัตว์ 4 ขา",
+        "เมนูอาหารตามสั่ง", "ชื่อประเทศในเอเชีย", "ยี่ห้อเครื่องดื่ม",
+        "ชื่อหนังหรือซีรีส์ดัง", "ของที่อยู่ในห้องน้ำ", "ชื่อศิลปิน/นักร้องไทย",
+        "ยี่ห้อขนมในเซเว่น", "ชื่อสีภาษาอังกฤษ"
+    ];
+
+    const truthTopics = [
+        "ชื่อคนแรกที่ทักมาในแชทล่าสุดคือใคร (ไม่บอก → ดื่ม!)",
+        "เคยแอบชอบใครในห้องเรียนหรือที่ทำงานไหม เล่าสั้นๆ (ไม่เล่า → ดื่ม!)",
+        "ข้ออ้างที่เคยใช้เทนัดเพื่อนแบบเนียนที่สุดคืออะไร",
+        "สิ่งที่ซื้อมาแพงที่สุดแล้วรู้สึกเสียดายเงินที่สุดคืออะไร",
+        "สเปกคนในฝัน 3 ข้อที่คนในวงอาจไม่เคยรู้",
+        "แอปที่ใช้เวลามากที่สุดในมือถือสัปดาห์นี้คือแอปอะไร เปิดเช็คเลย!",
+        "เคยแอบส่องสตอรี่ใครด้วยแอคหลุมไหม สารภาพมาซะ!",
+        "เรื่องที่เพื่อนในวงเข้าใจผิดเกี่ยวกับตัวคุณมาตลอดคือเรื่องอะไร"
+    ];
+
+    function getTarget(players) {
+        if (players && players.length > 0 && Math.random() < 0.72) {
+            return `คุณ "${pick(players)}"`;
+        }
+        return pick(genericTargets);
+    }
+
+    function getTwoTargets(players) {
+        if (players && players.length >= 2 && Math.random() < 0.8) {
+            const shuffled = [...players].sort(() => Math.random() - 0.5);
+            return [shuffled[0], shuffled[1]];
+        }
+        return ["คนถือมือถือ", "คนนั่งตรงข้าม"];
+    }
+
+    function generate(players = []) {
+        for (let attempt = 0; attempt < 25; attempt++) {
+            const mode = Math.floor(Math.random() * 6);
+            let item;
+
+            if (mode === 0) {
+                const who = getTarget(players);
+                const act = pick(actions);
+                const dur = pick(durations);
+                const pen = pick(penalties);
+                item = {
+                    t: `${who}: ${act} (${dur}) — ไม่ทำ → ${pen}`,
+                    c: "สุ่มท้าทาย",
+                    color: "#51cf66"
+                };
+            } else if (mode === 1) {
+                const trait = pick(voteTraits);
+                const pen = pick(penalties);
+                item = {
+                    t: `นับ 1-2-3 ชี้พร้อมกัน! ใคร "${trait}" โดนชี้เยอะสุด → ${pen}`,
+                    c: "โหวตชี้ตัว",
+                    color: "#ff922b"
+                };
+            } else if (mode === 2) {
+                item = {
+                    t: `📜 กฎชั่วคราว: ${pick(rules)}`,
+                    c: "กฎพิเศษ",
+                    color: "#fcc419"
+                };
+            } else if (mode === 3) {
+                const topic = pick(categoriesFast);
+                const who = getTarget(players);
+                item = {
+                    t: `เกมต่อคำไว! เริ่มจาก ${who} วนขวา บอก "${topic}" ห้ามซ้ำ ใครคิดเกิน 3 วิ → ดื่ม!`,
+                    c: "ต่อคำไว",
+                    color: "#22b8cf"
+                };
+            } else if (mode === 4) {
+                const who = getTarget(players);
+                item = {
+                    t: `คำถามเจาะใจถึง ${who}: ${pick(truthTopics)}`,
+                    c: "สารภาพสด",
+                    color: "#f06595"
+                };
+            } else {
+                const [p1, p2] = getTwoTargets(players);
+                const duels = [
+                    `${p1} VS ${p2} เป่ายิ้งฉุบ 1 ตา ใครแพ้ → ${pick(penalties)}`,
+                    `${p1} VS ${p2} แข่งจ้องตาห้ามกระพริบ ใครหลุดก่อน → ${pick(penalties)}`,
+                    `${p1} VS ${p2} แข่งกลั้นหายใจ ใครยอมก่อน → ${pick(penalties)}`,
+                    `${p1} เลือกเพื่อนอีก 1 คนมาชนแก้วกับ ${p2} แล้วยกพร้อมกัน!`
+                ];
+                item = {
+                    t: `⚔️ ดวลเดี่ยว: ${pick(duels)}`,
+                    c: "ดวลตัวต่อตัว",
+                    color: "#ff6b6b"
+                };
+            }
+
+            if (!recentSet.has(item.t)) {
+                recentSet.add(item.t);
+                if (recentSet.size > 150) {
+                    const first = recentSet.values().next().value;
+                    recentSet.delete(first);
+                }
+                return item;
+            }
+        }
+        return { t: "หมดวงชนแก้วแล้วดื่มพร้อมกัน 1 อึก! 🍻", c: "มหกรรม", color: "#00e676" };
+    }
+
+    return { generate };
+})();
+
+// =================== 5. สถานะระบบ & การบันทึกข้อมูล ===================
+const STORAGE_KEYS = {
+    CUSTOM: 'party_hs_custom_v2',
+    PLAYERS: 'party_hs_players_v2',
+    PROC: 'party_hs_proc_v2',
+    APIKEY: 'party_hs_gemini_key_v2'
+};
+
+function safeStorageGet(key, fallback) {
+    try {
+        const val = localStorage.getItem(key);
+        return val !== null ? JSON.parse(val) : fallback;
+    } catch (_) { return fallback; }
+}
+function safeStorageSet(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+}
+
+let customQuestions = safeStorageGet(STORAGE_KEYS.CUSTOM, []);
+let playerNames = safeStorageGet(STORAGE_KEYS.PLAYERS, []);
+let useProcedural = safeStorageGet(STORAGE_KEYS.PROC, true);
+
 let gamePool = [...allSpecialGames];
-let questionPool = [...allQuestions];
-
-// นับรอบ (รอบของเกม)
+let questionPool = [];
 let gameRound = 1;
-let questionRound = 1;
-
-// สุ่มคำถาม 5-6 ข้อแล้วจึงสุ่มเกม 1 เกม
-let spinCounter = 0; // นับจำนวนครั้งที่กดสุ่ม
-let questionCountInBatch = 0; // นับคำถามในชุดปัจจุบัน
-let questionsPerBatch = 5; // คำถามกี่ข้อก่อนจะสุ่มเกม (สุ่มระหว่าง 5-6)
-
+let totalSpins = 0;
+let questionCountInBatch = 0;
+let questionsPerBatch = Math.random() < 0.5 ? 4 : 5;
 let history = [];
 let soundEnabled = true;
 
-const clickSound = document.getElementById("clickSound");
-const resultSound = document.getElementById("resultSound");
-const alarmSound = document.getElementById("alarmSound");
-const gunSound = document.getElementById("gunSound");
-const bangSound = document.getElementById("bangSound");
-const soundToggle = document.getElementById("sound-toggle");
+function rebuildQuestionPool() {
+    questionPool = [...baseQuestions, ...customQuestions];
+    updateDeckSummary();
+    updateCountDisplay();
+}
 
-const resultDisplay = document.getElementById('wheel-result');
+// DOM Elements
+const soundToggle = document.getElementById('sound-toggle');
+const settingsBtn = document.getElementById('settings-btn');
+const quickDeckBtn = document.getElementById('quick-deck-btn');
+const historyBtn = document.getElementById('history-btn');
 const spinBtn = document.getElementById('spin-btn');
+const resultDisplay = document.getElementById('wheel-result');
 const countDisplay = document.getElementById('count-display');
 const categoryBadge = document.getElementById('category-badge');
 const specialGameArea = document.getElementById('special-game-area');
 const hintLabel = document.getElementById('hint-label');
 const roundBadge = document.getElementById('round-badge');
+const cardBody = document.getElementById('card-body');
+const historyModal = document.getElementById('historyModal');
+const historyListDisplay = document.getElementById('historyListDisplay');
+const deckModal = document.getElementById('deckModal');
+const toastEl = document.getElementById('toast');
 
-// =================== 3. ฟังก์ชันหลัก ===================
+function showToast(msg) {
+    toastEl.innerText = msg;
+    toastEl.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
 
-soundToggle.onclick = () => {
-    soundEnabled = !soundEnabled;
-    soundToggle.innerText = soundEnabled ? "🔊 เปิดเสียง" : "🔇 ปิดเสียง";
-    soundToggle.style.opacity = soundEnabled ? "1" : "0.5";
-};
-
-function playSound(sound) {
-    if (!soundEnabled) return;
-    if (!sound.paused) {
-        sound.pause();
-        sound.currentTime = 0;
-    }
-    sound.play().catch(()=>{});
+function escapeHTML(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 }
 
 function updateCountDisplay() {
-    const totalQ = allQuestions.length;
-    const usedQ = totalQ - questionPool.length;
-    countDisplay.innerText = `❓ ${usedQ}/${totalQ} คำถาม`;
+    const fixedTotal = baseQuestions.length + customQuestions.length;
+    if (useProcedural) {
+        countDisplay.innerText = `♾️ คลัง ${fixedTotal} + สุ่มผสม`;
+    } else {
+        const used = fixedTotal - questionPool.length;
+        countDisplay.innerText = `❓ ${used}/${fixedTotal} ข้อ`;
+    }
 }
 
 function updateRoundBadge(isQuestion) {
     if (!isQuestion) {
-        roundBadge.innerText = `🎮 เกมรอบ ${gameRound} | คำถาม ${questionRound-1}/${allQuestions.length}`;
+        roundBadge.innerText = `🎮 มินิเกม รอบ ${gameRound} | เล่นแล้ว ${totalSpins} ตา`;
     } else {
-        roundBadge.innerText = `❓ คำถาม ${questionCountInBatch}/${questionsPerBatch} | รอบ ${questionRound}`;
+        roundBadge.innerText = `❓ ข้อ ${questionCountInBatch}/${questionsPerBatch} ก่อนมินิเกม | ตาที่ ${totalSpins}`;
     }
 }
 
-updateCountDisplay();
+function updateDeckSummary() {
+    const el = document.getElementById('deck-summary');
+    if (el) {
+        el.innerText = `คำถามตั้งต้น ${baseQuestions.length} ข้อ | เพิ่มเอง/AI ${customQuestions.length} ข้อ | รายชื่อเพื่อน ${playerNames.length} คน | โหมดผสมอัตโนมัติ: ${useProcedural ? 'เปิด' : 'ปิด'}`;
+    }
+}
 
-// เช็คว่าควรสุ่มเกมหรือคำถาม
+// =================== 6. ระบบสุ่มหลัก ===================
 function shouldPickGame() {
-    // ถ้าเกมหมดแล้ว → ไม่สุ่ม (จะรีเซ็ตกอง)
-    // ถ้าถึงเวลาต้องสุ่มเกม
     return questionCountInBatch >= questionsPerBatch;
 }
 
 function startSpin() {
+    TimerManager.nextSession(); // ล้าง Timer เก่าทั้งหมดทันที
     specialGameArea.style.display = 'none';
     specialGameArea.innerHTML = '';
+    specialGameArea.style.animation = '';
+    resultDisplay.style.color = '#fff';
     categoryBadge.style.opacity = '0';
+    cardBody.scrollTop = 0;
 
-    playSound(clickSound);
+    SFX.click();
     spinBtn.disabled = true;
-    resultDisplay.classList.remove("pop-in");
-    resultDisplay.classList.add("blur-anim");
+    resultDisplay.classList.remove('pop-in');
+    resultDisplay.classList.add('blur-anim');
 
-    // animation สุ่มชื่อเกม
-    let shuffleInterval = setInterval(() => {
-        const randomPreview = allSpecialGames[Math.floor(Math.random() * allSpecialGames.length)];
+    const previewPool = [...allSpecialGames, ...baseQuestions.slice(0, 10)];
+    const shuffleId = TimerManager.setInterval(() => {
+        const randomPreview = previewPool[Math.floor(Math.random() * previewPool.length)];
         resultDisplay.innerText = randomPreview.t;
-        resultDisplay.style.fontSize = "1.2rem";
-    }, 50);
+        resultDisplay.style.fontSize = '1.15rem';
+    }, 55);
 
-    setTimeout(() => {
-        clearInterval(shuffleInterval);
-        resultDisplay.style.fontSize = "";
+    TimerManager.setTimeout(() => {
+        clearInterval(shuffleId);
+        resultDisplay.style.fontSize = '';
         processResult();
-    }, 1200);
+    }, 850);
 }
 
 function processResult() {
     let selectedObj;
     let isQuestion = false;
+    totalSpins++;
 
     if (shouldPickGame()) {
-        // ======= สุ่มเกม =======
         isQuestion = false;
-
-        // ถ้าเกมหมดกอง → รีเซ็ตกอง
         if (gamePool.length === 0) {
             gamePool = [...allSpecialGames];
             gameRound++;
+            showToast(`🔄 รีเซ็ตกองมินิเกม เข้าสู่รอบที่ ${gameRound}`);
         }
+        const idx = Math.floor(Math.random() * gamePool.length);
+        selectedObj = gamePool.splice(idx, 1)[0];
 
-        const index = Math.floor(Math.random() * gamePool.length);
-        selectedObj = gamePool[index];
-        gamePool.splice(index, 1);
-
-        // รีเซ็ต counter สำหรับชุดถัดไป (สุ่ม 5 หรือ 6)
         questionCountInBatch = 0;
-        questionsPerBatch = Math.random() < 0.5 ? 5 : 6;
+        questionsPerBatch = Math.random() < 0.5 ? 4 : 5;
 
-        hintLabel.innerText = "MINI GAME TIME!";
-        hintLabel.style.color = "#00e676";
-
+        hintLabel.innerText = 'MINI GAME TIME!';
+        hintLabel.style.color = '#00e676';
     } else {
-        // ======= สุ่มคำถาม =======
         isQuestion = true;
+        // ถ้าเปิด Procedural: โอกาส 55% สุ่มผสมใหม่ หรือใช้เมื่อกองไพ่หลักหมด
+        const shouldUseProc = useProcedural && (questionPool.length === 0 || Math.random() < 0.55);
 
-        // ถ้าคำถามหมดแล้ว → แจ้งและจบ
-        if (questionPool.length === 0) {
-            alert("🎉 เล่นครบ 110 คำถามแล้ว! เกมจบแล้ว ขอบคุณทุกคน!");
-            spinBtn.disabled = false;
-            return;
+        if (shouldUseProc) {
+            selectedObj = ProceduralGen.generate(playerNames);
+        } else {
+            if (questionPool.length === 0) {
+                rebuildQuestionPool();
+                showToast('🔄 สับกองคำถามใหม่ให้เล่นต่อแล้ว!');
+            }
+            const idx = Math.floor(Math.random() * questionPool.length);
+            selectedObj = questionPool.splice(idx, 1)[0];
         }
-
-        const index = Math.floor(Math.random() * questionPool.length);
-        selectedObj = questionPool[index];
-        questionPool.splice(index, 1);
 
         questionCountInBatch++;
-        questionRound++;
-
-        hintLabel.innerText = "QUESTION TIME!";
-        hintLabel.style.color = "#ffd43b";
-
-        // ซ่อน special game area สำหรับคำถาม
-        specialGameArea.style.display = 'none';
+        hintLabel.innerText = 'CHALLENGE TIME!';
+        hintLabel.style.color = '#ffd43b';
     }
 
-    // บันทึกประวัติ
     history.unshift(selectedObj);
+    if (history.length > 100) history.pop();
 
-    // แสดงผล
-    resultDisplay.classList.remove("blur-anim");
+    resultDisplay.classList.remove('blur-anim');
     resultDisplay.innerText = selectedObj.t;
     categoryBadge.innerText = selectedObj.c;
-    categoryBadge.style.backgroundColor = selectedObj.color;
-    categoryBadge.style.color = "#000";
+    categoryBadge.style.backgroundColor = selectedObj.color || '#00e676';
+    categoryBadge.style.color = '#000';
     categoryBadge.style.opacity = '1';
 
     void resultDisplay.offsetWidth;
-    resultDisplay.classList.add("pop-in");
-    playSound(resultSound);
+    resultDisplay.classList.add('pop-in');
+    SFX.result();
 
     if (!isQuestion) {
         setupGame(selectedObj);
     } else {
-        // คำถาม ไม่ต้องมี mini game → ปลดล็อกปุ่มทันที
         spinBtn.disabled = false;
     }
 
@@ -619,261 +1139,290 @@ function processResult() {
     updateRoundBadge(isQuestion);
 }
 
-// =================== 4. Logic Games ===================
-
-async function setupGame(gameObj) {
+// =================== 7. มินิเกมทั้งหมด (ปรับปรุงความเสถียร) ===================
+function setupGame(gameObj) {
     specialGameArea.style.display = 'flex';
-    if (gameObj.type === 'timer') setupTimerGame(gameObj.time);
-    else if (gameObj.type === 'stopwatch') setupStopwatchGame(gameObj.target, gameObj.range);
-    else if (gameObj.type === 'roulette') setupRouletteGame();
-    else if (gameObj.type === 'bomb') setupBombGame();
-    else if (gameObj.type === 'memory') setupMemoryGame();
-    else if (gameObj.type === 'alphabet') setupAlphabetGame();
-    else if (gameObj.type === 'simon') setupSimonGame();
-    else if (gameObj.type === 'bottle') setupBottleGame();
-    else if (gameObj.type === 'chainmath') setupChainMathGame();
-    else if (gameObj.type === 'tapwar') setupTapWarGame();
+    const map = {
+        timer: () => setupTimerGame(gameObj.time),
+        stopwatch: () => setupStopwatchGame(gameObj.target, gameObj.range),
+        roulette: setupRouletteGame,
+        bomb: setupBombGame,
+        memory: setupMemoryGame,
+        alphabet: setupAlphabetGame,
+        simon: setupSimonGame,
+        bottle: setupBottleGame,
+        chainmath: setupChainMathGame,
+        tapwar: setupTapWarGame
+    };
+    if (map[gameObj.type]) map[gameObj.type]();
+    else spinBtn.disabled = false;
 }
 
 function skipGame() {
-    if(window.currentInterval) clearInterval(window.currentInterval);
-    if(window.mathTimer) clearInterval(window.mathTimer);
+    TimerManager.nextSession();
     specialGameArea.style.display = 'none';
+    specialGameArea.innerHTML = '';
     spinBtn.disabled = false;
-    playSound(clickSound);
+    SFX.click();
 }
 
 function getSkipButtonHTML() {
-    return `<button class="skip-btn" onclick="skipGame()">⏭ ข้ามเกมนี้ / จบเกม</button>`;
+    return `<button class="skip-btn" onclick="skipGame()">⏭ จบ / ข้ามเกมนี้</button>`;
 }
 
-// --- Game Logic Functions ---
-
+// 7.1 Timer
 function setupTimerGame(seconds) {
-    specialGameArea.innerHTML = `<button class="game-btn" onclick="runTimer(${seconds})">⏱️ เริ่มจับเวลา (${seconds} วิ)</button>${getSkipButtonHTML()}`;
+    specialGameArea.innerHTML = `
+        <button class="game-btn" onclick="runTimer(${seconds})">⏱️ เริ่มจับเวลา (${seconds} วิ)</button>
+        ${getSkipButtonHTML()}
+    `;
 }
 function runTimer(seconds) {
     let timeLeft = seconds;
-    specialGameArea.innerHTML = `<div class="timer-text" id="game-timer">${timeLeft}</div>${getSkipButtonHTML()}`;
-    window.currentInterval = setInterval(() => {
+    specialGameArea.innerHTML = `
+        <div class="timer-text" id="game-timer">${timeLeft}</div>
+        ${getSkipButtonHTML()}
+    `;
+    const id = TimerManager.setInterval(() => {
         timeLeft--;
-        document.getElementById('game-timer').innerText = timeLeft;
-        if (timeLeft <= 5 && timeLeft > 0) playSound(clickSound);
+        const el = document.getElementById('game-timer');
+        if (!el) return;
+        el.innerText = timeLeft;
+        if (timeLeft <= 5 && timeLeft > 0) SFX.click();
         if (timeLeft <= 0) {
-            clearInterval(window.currentInterval);
-            document.getElementById('game-timer').innerText = "หมดเวลา!";
-            playSound(alarmSound);
+            clearInterval(id);
+            el.innerText = 'หมดเวลา!';
+            SFX.alarm();
             spinBtn.disabled = false;
         }
     }, 1000);
 }
 
+// 7.2 Blind Stopwatch
 function setupStopwatchGame(target, range) {
-    specialGameArea.style.display = 'flex';
     specialGameArea.innerHTML = `
-        <div style="margin-bottom:10px; font-size:1.1rem;">
-            เป้าหมาย: <span style="color:#00e676; font-weight:800;">
-            ${target.toFixed(2)}</span> วินาที
-        </div>
-        <div style="font-size:0.8rem; color:#aaa; margin-bottom:15px;">
-            (หลังจาก 2.00 วิ ตัวเลขจะหายไป!)
-        </div>
-        <button class="game-btn" onclick="runStopwatch(${target}, ${range})">
-            ▶️ เริ่มจับเวลา!
-        </button>
+        <div style="font-size:1rem;">เป้าหมาย: <b style="color:#00e676;">${target.toFixed(2)}</b> วินาที (±${range.toFixed(2)})</div>
+        <div style="font-size:0.8rem; color:#aaa;">(หลัง 2.00 วิ ตัวเลขจะถูกซ่อน!)</div>
+        <button class="game-btn" onclick="runStopwatch(${target}, ${range})">▶️ เริ่มจับเวลา!</button>
         ${getSkipButtonHTML()}
     `;
 }
-
 function runStopwatch(target, range) {
-    if (window.currentInterval) clearInterval(window.currentInterval);
-    window.swStart = performance.now();
+    TimerManager.clearAll();
+    const startTime = performance.now();
+    let stopped = false;
 
     specialGameArea.innerHTML = `
         <div class="timer-text" id="sw-display">0.00</div>
-        <div id="blind-status" style="margin-bottom:15px; height:20px; color:#ffca28; font-weight:bold;"></div>
+        <div id="blind-status" style="min-height:22px; color:#ffca28; font-weight:bold;"></div>
         <button class="game-btn" id="stop-btn">🟥 หยุด!</button>
         ${getSkipButtonHTML()}
     `;
 
-    const stopBtn = document.getElementById("stop-btn");
-    stopBtn.addEventListener("click", () => { stopStopwatch(target, range); });
-
-    window.currentInterval = setInterval(() => {
-        const elapsed = (performance.now() - window.swStart) / 1000;
-        const display = document.getElementById("sw-display");
-        const status = document.getElementById("blind-status");
-
+    const id = TimerManager.setInterval(() => {
+        if (stopped) return;
+        const elapsed = (performance.now() - startTime) / 1000;
+        const display = document.getElementById('sw-display');
+        const status = document.getElementById('blind-status');
         if (!display) return;
-        if (elapsed <= 2) {
+        if (elapsed <= 2.0) {
             display.innerText = elapsed.toFixed(2);
         } else {
-            display.innerText = "?.??";
-            display.style.color = "#ef5350";
-            status.innerText = "🙈 ใช้สัญชาตญาณล้วน ๆ";
+            display.innerText = '?.??';
+            display.style.color = '#ef5350';
+            if (status) status.innerText = '🙈 ใช้สัญชาตญาณล้วนๆ!';
         }
     }, 30);
+
+    document.getElementById('stop-btn').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (stopped) return;
+        stopped = true;
+        clearInterval(id);
+
+        const finalTime = (performance.now() - startTime) / 1000;
+        const diff = Math.abs(finalTime - target);
+        const display = document.getElementById('sw-display');
+        const status = document.getElementById('blind-status');
+        const btn = document.getElementById('stop-btn');
+
+        display.innerText = finalTime.toFixed(2);
+        display.style.color = '#fff';
+        btn.disabled = true;
+
+        if (diff <= range) {
+            SFX.result();
+            status.innerText = `🎯 แม่นมาก! พลาดแค่ ${diff.toFixed(2)} วิ`;
+            status.style.color = '#00e676';
+            btn.innerText = 'รอด! ✅';
+            btn.style.background = '#00e676';
+            btn.style.color = '#000';
+        } else {
+            SFX.bang();
+            status.innerText = `💀 พลาดไป ${diff.toFixed(2)} วิ`;
+            status.style.color = '#ef5350';
+            btn.innerText = 'ดื่ม! 🍺';
+            btn.style.background = '#ef5350';
+        }
+        spinBtn.disabled = false;
+    });
 }
 
-function stopStopwatch(target, range) {
-    if (!window.swStart) return;
-    clearInterval(window.currentInterval);
-    window.currentInterval = null;
-
-    const finalTime = (performance.now() - window.swStart) / 1000;
-    window.swStart = null;
-    const diff = Math.abs(finalTime - target);
-    const display = document.getElementById("sw-display");
-    const status = document.getElementById("blind-status");
-    const stopBtn = document.getElementById("stop-btn");
-
-    if (!display || !stopBtn) return;
-    display.innerText = finalTime.toFixed(2);
-    display.style.color = "#fff";
-
-    if (diff <= range) {
-        playSound(alarmSound);
-        status.innerText = `🎯 แม่น! พลาด ${diff.toFixed(2)} วิ`;
-        status.style.color = "#00e676";
-        stopBtn.innerText = "รอด! ✅";
-        stopBtn.style.background = "#00e676";
-    } else {
-        playSound(bangSound);
-        status.innerText = `💀 พลาด ${diff.toFixed(2)} วิ`;
-        status.style.color = "#ef5350";
-        stopBtn.innerText = "ดื่ม! 🍺";
-        stopBtn.style.background = "#ef5350";
-    }
-    stopBtn.disabled = true;
-    spinBtn.disabled = false;
-}
-
+// 7.3 Russian Roulette
+let bulletChamber = 0, currentChamber = 0;
 function setupRouletteGame() {
-    window.bulletChamber = Math.floor(Math.random() * 6);
-    window.currentChamber = 0;
-    specialGameArea.style.display = 'flex';
-    specialGameArea.style.animation = "none";
-
+    bulletChamber = Math.floor(Math.random() * 6);
+    currentChamber = 0;
     specialGameArea.innerHTML = `
-        <div id="cylinder-container" style="display: flex; gap: 5px; margin-bottom: 20px;">
-            ${Array(6).fill().map((_, i) => `<div id="chamber-${i}" style="width: 30px; height: 30px; border-radius: 50%; border: 2px solid #555; background: #222;"></div>`).join('')}
+        <div style="display:flex; gap:8px;">
+            ${Array(6).fill(0).map((_, i) => `<div id="chamber-${i}" style="width:30px; height:30px; border-radius:50%; border:2px solid #555; background:#222; display:flex; align-items:center; justify-content:center; font-size:12px; color:#888;"></div>`).join('')}
         </div>
-        <div id="roulette-status" style="margin-bottom:15px; font-weight: bold; color: var(--warning);">กระสุนอยู่ในรังเพลิง... ใครจะเป็นผู้โชคดี?</div>
+        <div id="roulette-status" style="font-weight:bold; color:var(--warning); text-align:center;">กระสุน 1 นัดในรังเพลิง... ใครจะโดน?</div>
         <button class="game-btn" id="trigger-btn" onclick="pullTrigger()">🤞 เหนี่ยวไก (นัดที่ 1)</button>
         ${getSkipButtonHTML()}
     `;
 }
-
 function pullTrigger() {
     const btn = document.getElementById('trigger-btn');
-    const currentDot = document.getElementById(`chamber-${window.currentChamber}`);
+    const dot = document.getElementById(`chamber-${currentChamber}`);
+    if (!btn || btn.disabled || !dot) return;
 
     btn.disabled = true;
-    currentDot.style.background = "#fff";
-    playSound(gunSound);
+    dot.style.background = '#fff';
+    SFX.gun();
 
-    setTimeout(() => {
-        if (window.currentChamber === window.bulletChamber) {
-            playSound(bangSound);
-            currentDot.style.background = "#ef5350";
-            currentDot.style.boxShadow = "0 0 15px #ef5350";
-
+    TimerManager.setTimeout(() => {
+        if (currentChamber === bulletChamber) {
+            SFX.bang();
+            specialGameArea.style.animation = 'shake 0.4s';
             specialGameArea.innerHTML = `
-                <div class="timer-text" style="font-size: 5rem;">💀</div>
-                <div style="color:#ef5350; font-size: 1.5rem; font-weight:bold; margin-bottom: 10px;">ปัง! ตายสนิท</div>
-                <div style="margin-bottom: 15px; color: #ddd;">จัดไปหนึ่งแก้วเต็มๆ!</div>
+                <div class="timer-text">💀</div>
+                <div style="color:#ef5350; font-size:1.4rem; font-weight:800;">ปัง! โดนเต็มๆ</div>
+                <div style="color:#ddd;">จัดไปหนึ่งแก้วเน้นๆ!</div>
                 ${getSkipButtonHTML()}
             `;
             spinBtn.disabled = false;
         } else {
-            playSound(clickSound);
-            currentDot.style.background = "#444";
-            currentDot.innerHTML = "✕";
-            currentDot.style.display = "flex";
-            currentDot.style.alignItems = "center";
-            currentDot.style.justifyContent = "center";
-            currentDot.style.fontSize = "12px";
-            currentDot.style.color = "#888";
-
-            window.currentChamber++;
+            SFX.click();
+            dot.style.background = '#444';
+            dot.innerText = '✕';
+            currentChamber++;
             btn.disabled = false;
-            btn.innerText = `🤞 เหนี่ยวไก (นัดที่ ${window.currentChamber + 1})`;
-            const statusLabel = document.getElementById('roulette-status');
-            statusLabel.innerText = `นัดที่ ${window.currentChamber} รอด! ส่งเครื่องต่อ...`;
-            statusLabel.style.color = "#00e676";
+            btn.innerText = `🤞 เหนี่ยวไก (นัดที่ ${currentChamber + 1})`;
+            const st = document.getElementById('roulette-status');
+            if (st) {
+                st.innerText = `นัดที่ ${currentChamber} รอด! ส่งเครื่องต่อ...`;
+                st.style.color = '#00e676';
+            }
         }
-    }, 800);
+    }, 650);
 }
 
+// 7.4 Bomb Wire
+let bombSafeLeft = 3;
 function setupBombGame() {
     const bombWire = Math.floor(Math.random() * 4);
-    const colors = ["#ef5350", "#00e676", "#42a5f5", "#ffca28"];
-    let wiresHTML = colors.map((color, i) => `
-        <div class="wire-btn"
-             style="background:${color}; position:relative; overflow:hidden; border:none; box-shadow: 0 4px #000, inset 0 -4px rgba(0,0,0,0.2);"
-             onclick="cutWire(this, ${i === bombWire})">
-             <div style="position:absolute; top:50%; width:100%; height:2px; background:rgba(255,255,255,0.3);"></div>
-        </div>
+    bombSafeLeft = 3;
+    const colors = ['#ef5350', '#00e676', '#42a5f5', '#ffca28'];
+    const wiresHTML = colors.map((color, i) => `
+        <button class="wire-btn" style="background:${color};" onclick="cutWire(this, ${i === bombWire})">
+            <span style="display:block; width:100%; height:2px; background:rgba(255,255,255,0.35);"></span>
+        </button>
     `).join('');
 
-    specialGameArea.style.display = 'flex';
     specialGameArea.innerHTML = `
-        <div style="margin-bottom:15px; color:var(--danger); font-weight:bold; letter-spacing:2px;" id="bomb-hint">⚠️ ระเบิดทำงาน! ตัดให้ถูกเส้น</div>
-        <div class="wire-container" style="padding: 10px; background: #333; border-radius: 10px; border: 4px solid #444;">
-            ${wiresHTML}
-        </div>
+        <div id="bomb-hint" style="color:var(--danger); font-weight:bold; text-align:center;">⚠️ เลือกตัดสายไฟ 1 เส้น</div>
+        <div class="wire-container">${wiresHTML}</div>
         ${getSkipButtonHTML()}
     `;
 }
-
 function cutWire(el, isBomb) {
+    if (el.disabled) return;
+    el.disabled = true;
+
     if (isBomb) {
-        playSound(bangSound);
-        el.style.background = "#000";
-        el.style.transform = "translateY(4px)";
-        el.style.boxShadow = "none";
-
-        document.body.style.background = "#ef5350";
-        setTimeout(() => { document.body.style.background = "var(--bg-color)"; }, 200);
-
+        SFX.bang();
+        specialGameArea.style.animation = 'shake 0.45s';
         specialGameArea.innerHTML = `
             <div class="timer-text">💥</div>
-            <div style="color:#ef5350; font-size: 2rem; font-weight:800; text-shadow: 0 0 10px rgba(0,0,0,0.5);">บึ้มมมมม!</div>
-            <div style="margin-top: 10px;">มือสั่นเหรอ? ดื่มซะ!</div>
+            <div style="color:#ef5350; font-size:1.7rem; font-weight:800;">บึ้มมมม!</div>
+            <div>ตัดผิดเส้น ดื่มซะดีๆ!</div>
             ${getSkipButtonHTML()}
         `;
-        resultDisplay.innerText = "ภารกิจล้มเหลว! ดื่มมมม";
+        resultDisplay.innerText = 'ภารกิจล้มเหลว! ดื่มมมม';
         spinBtn.disabled = false;
     } else {
-        playSound(clickSound);
-        el.style.opacity = "0.2";
-        el.style.transform = "translateY(2px)";
-        el.style.pointerEvents = "none";
-        document.getElementById('bomb-hint').innerText = "รอดไป... เหลือสายที่อันตรายกว่าเดิม!";
-        document.getElementById('bomb-hint').style.color = "#00e676";
+        SFX.click();
+        el.style.opacity = '0.2';
+        el.style.transform = 'translateY(2px)';
+        bombSafeLeft--;
+        if (bombSafeLeft <= 0) {
+            SFX.result();
+            specialGameArea.innerHTML = `
+                <div class="timer-text" style="color:#00e676;">🛡️</div>
+                <div style="color:#00e676; font-size:1.3rem; font-weight:800;">กู้ระเบิดสำเร็จ!</div>
+                <div>รอดทุกคน เหลือแค่สายระเบิดเส้นเดียว</div>
+                ${getSkipButtonHTML()}
+            `;
+            spinBtn.disabled = false;
+        } else {
+            const hint = document.getElementById('bomb-hint');
+            if (hint) {
+                hint.innerText = `รอดไป! เหลือสายปลอดภัยอีก ${bombSafeLeft} เส้น ส่งต่อ!`;
+                hint.style.color = '#00e676';
+            }
+        }
     }
 }
 
+// 7.5 Memory Numbers
 function setupMemoryGame() {
     const num = Math.floor(10000 + Math.random() * 90000);
-    specialGameArea.innerHTML = `<div style="font-size:0.9rem; margin-bottom:10px; color:#aaa;">จดจำตัวเลขนี้ใน 2 วินาที!</div><div class="timer-text" id="mem-num" style="color:#00e676;">${num}</div><div style="width:100%; height:6px; background:#333; border-radius:10px; overflow:hidden; margin-top:10px;"><div id="mem-progress" style="width:100%; height:100%; background:#00e676; transition: width 2s linear;"></div></div>`;
-    setTimeout(() => { const progressBar = document.getElementById('mem-progress'); if(progressBar) progressBar.style.width = '0%'; }, 50);
-    setTimeout(() => {
-        const memNumDisplay = document.getElementById('mem-num');
-        if (memNumDisplay) {
-            specialGameArea.innerHTML = `<div style="font-size:1.1rem; margin-bottom:15px; font-weight:bold;">เมื่อกี้เลขอะไร!?</div><input type="number" id="mem-input" autocomplete="off" placeholder="กรอกตัวเลขที่จำได้" style="padding:15px; border-radius:12px; border:2px solid #00e676; width:90%; text-align:center; font-size:1.8rem; background:#000; color:#fff; margin-bottom:15px; outline:none;"><button class="game-btn" onclick="checkMemory(${num})" style="background:#00e676; color:#000;">ส่งคำตอบ</button>${getSkipButtonHTML()}`;
-            document.getElementById('mem-input').focus();
-        }
-    }, 2000);
+    specialGameArea.innerHTML = `
+        <div style="font-size:0.9rem; color:#aaa;">จำตัวเลข 5 หลักนี้ใน 2.5 วินาที!</div>
+        <div class="timer-text" id="mem-num" style="color:#00e676;">${num}</div>
+        <div style="width:100%; height:6px; background:#333; border-radius:10px; overflow:hidden;">
+            <div id="mem-progress" style="width:100%; height:100%; background:#00e676; transition: width 2.5s linear;"></div>
+        </div>
+        ${getSkipButtonHTML()}
+    `;
+    TimerManager.setTimeout(() => {
+        const bar = document.getElementById('mem-progress');
+        if (bar) bar.style.width = '0%';
+    }, 40);
+
+    TimerManager.setTimeout(() => {
+        specialGameArea.innerHTML = `
+            <div style="font-size:1.05rem; font-weight:bold;">เมื่อกี้เลขอะไร!?</div>
+            <input type="number" inputmode="numeric" id="mem-input" class="game-input" autocomplete="off" placeholder="กรอกเลข 5 หลัก">
+            <button class="game-btn" id="mem-submit" style="background:#00e676; color:#000;">ส่งคำตอบ</button>
+            ${getSkipButtonHTML()}
+        `;
+        const inp = document.getElementById('mem-input');
+        const submit = () => checkMemory(num);
+        document.getElementById('mem-submit').onclick = submit;
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+        inp.focus();
+    }, 2500);
 }
 function checkMemory(correct) {
-    const inputEl = document.getElementById('mem-input');
-    const val = parseInt(inputEl.value);
-    if (val === correct) { resultDisplay.innerText = "ถูกต้อง! รอดตาย"; playSound(resultSound); }
-    else { resultDisplay.innerText = `ผิด! เลขที่ถูกคือ ${correct}`; playSound(bangSound); }
-    specialGameArea.innerHTML = getSkipButtonHTML(); spinBtn.disabled = false;
+    const inp = document.getElementById('mem-input');
+    if (!inp) return;
+    const val = parseInt(inp.value, 10);
+    if (val === correct) {
+        resultDisplay.innerText = 'ถูกต้อง! ความจำดีมาก รอดตาย ✅';
+        resultDisplay.style.color = '#00e676';
+        SFX.result();
+    } else {
+        resultDisplay.innerText = `ผิด! เลขที่ถูกคือ ${correct} → ดื่ม!`;
+        resultDisplay.style.color = '#ef5350';
+        SFX.bang();
+    }
+    specialGameArea.innerHTML = getSkipButtonHTML();
+    spinBtn.disabled = false;
 }
 
+// 7.6 Alphabet Spin
 function setupAlphabetGame() {
     specialGameArea.innerHTML = `
         <div id="alpha-display" class="timer-text" style="color:#00ccff;">?</div>
@@ -881,306 +1430,514 @@ function setupAlphabetGame() {
         ${getSkipButtonHTML()}
     `;
 }
-
 function runAlphabetSpin() {
     const btn = document.getElementById('alpha-btn');
     const display = document.getElementById('alpha-display');
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (!btn || btn.disabled) return;
     btn.disabled = true;
 
     let counter = 0;
-    let speed = 50;
-    let spinInterval = setInterval(() => {
-        const randomChar = letters[Math.floor(Math.random() * letters.length)];
-        display.innerText = randomChar;
-        playSound(clickSound);
+    const id = TimerManager.setInterval(() => {
+        display.innerText = letters[Math.floor(Math.random() * letters.length)];
+        SFX.click();
         counter++;
-
-        if (counter > 20) {
-            clearInterval(spinInterval);
+        if (counter >= 20) {
+            clearInterval(id);
             const finalLetter = letters[Math.floor(Math.random() * letters.length)];
             display.innerText = finalLetter;
-            display.style.fontSize = "6rem";
-            playSound(resultSound);
-            btn.innerText = "ใครมีตัว '" + finalLetter + "' ดื่ม!";
-            btn.style.background = "#444";
+            SFX.result();
+            btn.innerText = `ใครมีตัว '${finalLetter}' ดื่ม! 🍺`;
+            btn.style.background = '#444';
             spinBtn.disabled = false;
         }
-    }, speed);
+    }, 55);
 }
 
+// 7.7 Simon Says
 function setupSimonGame() {
-    specialGameArea.style.display = 'flex';
     specialGameArea.innerHTML = `
-        <div style="margin-bottom:10px; font-size:0.9rem; color:#aaa;">จำลำดับไฟ 5 ครั้งให้ถูก!</div>
-        <button class="game-btn" id="start-simon-btn" onclick="startSimon()">🧠 เริ่มจำลำดับ!</button>
+        <div style="font-size:0.9rem; color:#aaa;">จำลำดับไฟ 5 ครั้งแล้วกดตามให้ถูก!</div>
+        <button class="game-btn" onclick="startSimon()">🧠 เริ่มจำลำดับ!</button>
         ${getSkipButtonHTML()}
     `;
 }
-
 function startSimon() {
-    const btn = document.getElementById('start-simon-btn');
-    if(btn) btn.style.display = 'none';
-
     const colors = ['#f44336', '#4caf50', '#2196f3', '#ffeb3b', '#9c27b0', '#ff9800'];
-    const seq = Array.from({length: 5}, () => Math.floor(Math.random() * 6));
+    const seq = Array.from({ length: 5 }, () => Math.floor(Math.random() * 6));
     let userIdx = 0;
+    let locked = true;
 
-    let html = `<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; width:100%;">`;
-    colors.forEach((c, i) => {
-        html += `<div id="simon-${i}" style="height:70px; background:${c}; opacity:0.2; border-radius:10px; transition:all 0.1s; border: 2px solid rgba(255,255,255,0.1);"></div>`;
-    });
-    html += `</div><div id="simon-status" style="margin-top:10px; color:var(--warning);">ตั้งใจดู...</div>`;
-    specialGameArea.innerHTML = html;
+    specialGameArea.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; width:100%;">
+            ${colors.map((c, i) => `<div id="simon-${i}" style="height:64px; background:${c}; opacity:0.22; border-radius:10px; transition:all 0.12s; border:2px solid rgba(255,255,255,0.12);"></div>`).join('')}
+        </div>
+        <div id="simon-status" style="color:var(--warning); font-weight:bold;">👀 ตั้งใจดูลำดับ...</div>
+        ${getSkipButtonHTML()}
+    `;
 
-    let i = 0;
-    const interval = setInterval(() => {
-        if(i >= seq.length) {
-            clearInterval(interval);
-            document.getElementById('simon-status').innerText = "ตาคุณแล้ว! กดตามเลย";
-            document.getElementById('simon-status').style.color = "#00e676";
-
-            colors.forEach((c, idx) => {
+    let step = 0;
+    const id = TimerManager.setInterval(() => {
+        if (step >= seq.length) {
+            clearInterval(id);
+            locked = false;
+            const st = document.getElementById('simon-status');
+            if (st) {
+                st.innerText = '👆 ตาคุณแล้ว! กดตามลำดับเลย';
+                st.style.color = '#00e676';
+            }
+            colors.forEach((_, idx) => {
                 const el = document.getElementById(`simon-${idx}`);
-                el.style.opacity = "1";
-                el.style.cursor = "pointer";
+                if (!el) return;
+                el.style.opacity = '1';
+                el.style.cursor = 'pointer';
+                el.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    if (locked) return;
+                    el.style.transform = 'scale(0.9)';
+                    TimerManager.setTimeout(() => { if (el) el.style.transform = 'scale(1)'; }, 100);
 
-                el.onclick = () => {
-                    el.style.transform = "scale(0.9)";
-                    setTimeout(() => el.style.transform = "scale(1)", 100);
-
-                    if(idx !== seq[userIdx]) {
-                        playSound(bangSound);
-                        resultDisplay.innerText = "พลาดแล้ว! ดื่มซะดีๆ";
-                        document.getElementById('simon-status').innerText = "❌ ผิดลำดับ!";
-                        document.getElementById('simon-status').style.color = "#ef5350";
+                    if (idx !== seq[userIdx]) {
+                        locked = true;
+                        SFX.bang();
+                        resultDisplay.innerText = 'พลาดลำดับ! ดื่มซะดีๆ 🍺';
+                        resultDisplay.style.color = '#ef5350';
+                        if (st) { st.innerText = '❌ ผิดลำดับ!'; st.style.color = '#ef5350'; }
                         spinBtn.disabled = false;
-                        document.querySelectorAll('[id^="simon-"]').forEach(d => d.onclick = null);
                     } else {
-                        playSound(clickSound);
+                        SFX.click();
                         userIdx++;
-                        if(userIdx === seq.length) {
-                            playSound(resultSound);
-                            resultDisplay.innerText = "สมองดีมาก! รอดตาย";
-                            document.getElementById('simon-status').innerText = "✅ ถูกต้องทั้งหมด!";
+                        if (userIdx === seq.length) {
+                            locked = true;
+                            SFX.result();
+                            resultDisplay.innerText = 'สมองดีมาก! รอดตาย ✅';
+                            resultDisplay.style.color = '#00e676';
+                            if (st) { st.innerText = '✅ ถูกต้องทั้งหมด!'; st.style.color = '#00e676'; }
                             spinBtn.disabled = false;
-                            document.querySelectorAll('[id^="simon-"]').forEach(d => d.onclick = null);
                         }
                     }
-                };
+                });
             });
             return;
         }
 
-        const active = document.getElementById(`simon-${seq[i]}`);
-        if(active) {
-            active.style.opacity = "1";
-            active.style.boxShadow = `0 0 20px ${colors[seq[i]]}`;
-            active.style.transform = "scale(1.05)";
-            playSound(clickSound);
-            setTimeout(() => {
-                active.style.opacity = "0.2";
-                active.style.boxShadow = "none";
-                active.style.transform = "scale(1)";
-            }, 450);
+        const active = document.getElementById(`simon-${seq[step]}`);
+        if (active) {
+            active.style.opacity = '1';
+            active.style.boxShadow = `0 0 18px ${colors[seq[step]]}`;
+            active.style.transform = 'scale(1.05)';
+            SFX.click();
+            TimerManager.setTimeout(() => {
+                if (active) {
+                    active.style.opacity = '0.22';
+                    active.style.boxShadow = 'none';
+                    active.style.transform = 'scale(1)';
+                }
+            }, 420);
         }
-        i++;
-    }, 700);
+        step++;
+    }, 680);
 }
 
+// 7.8 Spin the Bottle
+let bottleAngle = 0;
 function setupBottleGame() {
-    specialGameArea.innerHTML = `<div id="bottle" style="font-size:4rem; transition: transform 3s ease-out;">🍾</div><button class="game-btn" style="margin-top:20px;" onclick="spinBottle()">หมุน!</button>${getSkipButtonHTML()}`;
+    bottleAngle = 0;
+    specialGameArea.innerHTML = `
+        <div style="font-size:0.85rem; color:#aaa;">วางมือถือกลางวงแล้วกดหมุน!</div>
+        <div id="bottle" style="font-size:4.2rem; line-height:1; padding:12px; transition: transform 2.8s cubic-bezier(0.15, 0.85, 0.25, 1);">🍾</div>
+        <button class="game-btn" id="bottle-btn" onclick="spinBottle()">🔄 หมุนขวด!</button>
+        ${getSkipButtonHTML()}
+    `;
 }
 function spinBottle() {
-    const rot = 720 + Math.floor(Math.random() * 360);
-    document.getElementById('bottle').style.transform = `rotate(${rot}deg)`;
-    playSound(clickSound);
-    setTimeout(() => {
-        resultDisplay.innerText = "ขวดชี้ใคร ดื่ม!";
-        playSound(alarmSound);
+    const btn = document.getElementById('bottle-btn');
+    const bottle = document.getElementById('bottle');
+    if (!btn || btn.disabled || !bottle) return;
+    btn.disabled = true;
+
+    bottleAngle += 1080 + Math.floor(Math.random() * 360);
+    bottle.style.transform = `rotate(${bottleAngle}deg)`;
+    SFX.click();
+
+    TimerManager.setTimeout(() => {
+        resultDisplay.innerText = 'ขวดชี้ใคร คนนั้นดื่ม! 🍾';
+        SFX.alarm();
+        btn.disabled = false;
+        btn.innerText = '🔄 หมุนอีกรอบ';
         spinBtn.disabled = false;
-    }, 3000);
+    }, 2800);
 }
 
+// 7.9 Chain Math (ไม่ใช้ eval)
 function setupChainMathGame() {
     const ops = ['+', '-'];
-    const n1 = Math.floor(Math.random() * 15) + 5;
+    const n1 = Math.floor(Math.random() * 15) + 8;
     const n2 = Math.floor(Math.random() * 9) + 1;
     const n3 = Math.floor(Math.random() * 9) + 1;
     const op1 = ops[Math.floor(Math.random() * 2)];
     const op2 = ops[Math.floor(Math.random() * 2)];
-    const eq = `${n1}${op1}${n2}${op2}${n3}`;
-    const ans = eval(eq);
 
-    specialGameArea.style.display = 'flex';
+    let ans = op1 === '+' ? n1 + n2 : n1 - n2;
+    ans = op2 === '+' ? ans + n3 : ans - n3;
+    const eq = `${n1} ${op1} ${n2} ${op2} ${n3}`;
+
     specialGameArea.innerHTML = `
-        <div style="margin-bottom:10px; color:#ffca28;">คิดให้ไว! ก่อนระเบิดทำงาน</div>
-        <div class="timer-text" style="font-size: 3rem; margin-bottom:10px;">${eq} = ?</div>
-
-        <div style="width:100%; height:10px; background:#444; border-radius:5px; margin-bottom:20px; overflow:hidden;">
+        <div style="color:#ffca28; font-size:0.9rem;">คิดให้ไวใน 7 วินาที!</div>
+        <div class="timer-text" style="font-size:2.6rem;">${eq} = ?</div>
+        <div style="width:100%; height:8px; background:#333; border-radius:6px; overflow:hidden;">
             <div id="math-progress" style="width:100%; height:100%; background:#ef5350; transition: width 0.1s linear;"></div>
         </div>
-
-        <input type="number" id="math-ans" pattern="[0-9]*" inputmode="numeric"
-               style="width:60%; padding:15px; text-align:center; font-size:1.5rem; border-radius:10px; border:none; margin-bottom:15px;"
-               placeholder="คำตอบ...">
-
-        <button class="game-btn" id="math-submit" onclick="solveChain(${ans})">ส่งคำตอบ!</button>
+        <input type="number" inputmode="numeric" id="math-ans" class="game-input" placeholder="คำตอบ...">
+        <button class="game-btn" id="math-submit">ส่งคำตอบ!</button>
         ${getSkipButtonHTML()}
     `;
 
-    setTimeout(() => document.getElementById('math-ans').focus(), 100);
-
+    let finished = false;
     let timeLeft = 7.0;
     const totalTime = 7.0;
 
-    window.mathTimer = setInterval(() => {
+    const timerId = TimerManager.setInterval(() => {
+        if (finished) return;
         timeLeft -= 0.1;
-        const progressBar = document.getElementById('math-progress');
-        if(progressBar) {
-            const percent = (timeLeft / totalTime) * 100;
-            progressBar.style.width = percent + "%";
-        }
+        const bar = document.getElementById('math-progress');
+        if (bar) bar.style.width = Math.max(0, (timeLeft / totalTime) * 100) + '%';
         if (timeLeft <= 0) {
-            clearInterval(window.mathTimer);
+            finished = true;
+            clearInterval(timerId);
             failMathGame(ans);
         }
     }, 100);
-}
 
-function solveChain(ans) {
-    clearInterval(window.mathTimer);
-    const input = document.getElementById('math-ans');
-    const user = parseInt(input.value);
+    const submit = () => {
+        if (finished) return;
+        finished = true;
+        clearInterval(timerId);
+        const inp = document.getElementById('math-ans');
+        const user = parseInt(inp ? inp.value : '', 10);
+        if (user === ans) {
+            resultDisplay.innerText = 'สมองไวมาก! รอดตาย ✅';
+            resultDisplay.style.color = '#00e676';
+            SFX.result();
+            specialGameArea.innerHTML = `
+                <div class="timer-text" style="color:#00e676;">✅ ${ans}</div>
+                <div>ตอบถูกต้อง รอดไป!</div>
+                ${getSkipButtonHTML()}
+            `;
+            spinBtn.disabled = false;
+        } else {
+            failMathGame(ans);
+        }
+    };
 
-    if (user === ans) {
-        resultDisplay.innerText = "สมองไว! รอดตาย";
-        resultDisplay.style.color = "#00e676";
-        playSound(resultSound);
-        specialGameArea.innerHTML = `<div class="timer-text" style="color:#00e676;">✅ ${ans}</div><div style="margin-top:10px;">ถูกต้อง! รอดไป...</div>`;
-    } else {
-        failMathGame(ans);
-    }
-    spinBtn.disabled = false;
+    document.getElementById('math-submit').onclick = submit;
+    const inp = document.getElementById('math-ans');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+    TimerManager.setTimeout(() => inp.focus(), 100);
 }
 
 function failMathGame(correctAns) {
-    clearInterval(window.mathTimer);
-    playSound(bangSound);
-    specialGameArea.style.animation = "shake 0.5s";
+    SFX.bang();
+    specialGameArea.style.animation = 'shake 0.45s';
     specialGameArea.innerHTML = `
         <div class="timer-text" style="color:#ef5350;">💥 บึ้ม!</div>
         <div style="color:#ef5350; font-weight:bold; font-size:1.2rem;">เฉลยคือ: ${correctAns}</div>
-        <div style="margin-top:10px;">คิดช้า/ตอบผิด จัดไป 1 แก้ว!</div>
+        <div>คิดช้าหรือตอบผิด จัดไป 1 แก้ว!</div>
+        ${getSkipButtonHTML()}
     `;
-    resultDisplay.innerText = "ภารกิจล้มเหลว! ดื่มมมม";
+    resultDisplay.innerText = 'ภารกิจล้มเหลว! ดื่มมมม';
+    resultDisplay.style.color = '#ef5350';
     spinBtn.disabled = false;
 }
 
+// 7.10 Tap War (รองรับ 2 นิ้วกดพร้อมกันด้วย pointerdown)
+let warScore = 50, warActive = false;
 function setupTapWarGame() {
-    window.warScore = 50;
-    window.warActive = false;
-
-    specialGameArea.style.display = 'flex';
+    warScore = 50;
+    warActive = false;
     specialGameArea.innerHTML = `
-        <div id="tap-war-container" style="width:100%; position:relative;">
-            <div style="text-align:center; color:#fff; margin-bottom:10px; font-weight:bold;">
-                🔵 น้ำเงิน VS แดง 🔴
-            </div>
-
-            <div id="battle-field" style="display:flex; height:200px; width:100%; border-radius:15px; overflow:hidden; border:3px solid #444; position:relative;">
-                <div id="p1-area" onclick="tapWar(1)" style="flex:50; background:linear-gradient(45deg, #1976d2, #2196f3); transition: flex 0.1s ease-out; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                    <span style="font-size:2rem;">🔵</span>
-                    <span id="p1-percent" style="font-weight:bold;">50%</span>
+        <div id="tap-war-container" style="width:100%;">
+            <div style="text-align:center; font-weight:bold; margin-bottom:8px;">🔵 น้ำเงิน VS แดง 🔴</div>
+            <div style="display:flex; height:170px; width:100%; border-radius:14px; overflow:hidden; border:3px solid #444; position:relative; touch-action:none; user-select:none;">
+                <div id="p1-area" style="flex:50; background:linear-gradient(45deg,#1976d2,#2196f3); transition:flex 0.08s ease-out; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; touch-action:none;">
+                    <span style="font-size:1.8rem;">🔵</span>
+                    <span id="p1-percent" style="font-weight:800;">50%</span>
                 </div>
-                <div id="p2-area" onclick="tapWar(2)" style="flex:50; background:linear-gradient(45deg, #f44336, #d32f2f); transition: flex 0.1s ease-out; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                    <span style="font-size:2rem;">🔴</span>
-                    <span id="p2-percent" style="font-weight:bold;">50%</span>
+                <div id="p2-area" style="flex:50; background:linear-gradient(45deg,#f44336,#d32f2f); transition:flex 0.08s ease-out; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; touch-action:none;">
+                    <span style="font-size:1.8rem;">🔴</span>
+                    <span id="p2-percent" style="font-weight:800;">50%</span>
                 </div>
-
-                <div id="war-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:flex; align-items:center; justify-content:center; z-index:10;">
+                <div id="war-overlay" style="position:absolute; inset:0; background:rgba(0,0,0,0.82); display:flex; align-items:center; justify-content:center; padding:16px; z-index:5;">
                     <button class="game-btn" id="start-war-btn" onclick="startTapWarCountdown()">เริ่มศึกนี้!</button>
                 </div>
             </div>
-            <div id="war-hint" style="text-align:center; font-size:0.8rem; margin-top:10px; color:#aaa;">วางมือถือลง แล้วรัวนิ้วใส่สีตัวเอง!</div>
+            <div id="war-hint" style="text-align:center; font-size:0.8rem; margin-top:8px; color:#aaa;">วางมือถือลง แล้วรัวนิ้วใส่สีตัวเองพร้อมกัน!</div>
         </div>
+        ${getSkipButtonHTML()}
     `;
+
+    document.getElementById('p1-area').addEventListener('pointerdown', (e) => { e.preventDefault(); tapWar(1); });
+    document.getElementById('p2-area').addEventListener('pointerdown', (e) => { e.preventDefault(); tapWar(2); });
 }
 
 function startTapWarCountdown() {
     const btn = document.getElementById('start-war-btn');
     const overlay = document.getElementById('war-overlay');
-    let count = 3;
+    if (!btn || btn.disabled) return;
     btn.disabled = true;
-    let timer = setInterval(() => {
-        btn.innerText = count;
-        btn.style.fontSize = "3rem";
-        playSound(clickSound);
+
+    let count = 3;
+    btn.innerText = count;
+    btn.style.fontSize = '2.4rem';
+    SFX.click();
+
+    const id = TimerManager.setInterval(() => {
         count--;
-        if(count < 0) {
-            clearInterval(timer);
+        if (count > 0) {
+            btn.innerText = count;
+            SFX.click();
+        } else {
+            clearInterval(id);
             overlay.style.display = 'none';
-            window.warActive = true;
-            document.getElementById('war-hint').innerText = "รัวววววววววว!!!";
-            document.getElementById('war-hint').style.color = "#ffca28";
+            warActive = true;
+            SFX.alarm();
+            const hint = document.getElementById('war-hint');
+            if (hint) { hint.innerText = 'รัวววววววววว!!!'; hint.style.color = '#ffca28'; }
         }
-    }, 800);
+    }, 700);
 }
 
 function tapWar(player) {
-    if(!window.warActive) return;
-    if(player === 1) window.warScore += 4;
-    else window.warScore -= 4;
+    if (!warActive) return;
+    warScore = Math.max(0, Math.min(100, warScore + (player === 1 ? 4 : -4)));
+    document.getElementById('p1-area').style.flex = warScore;
+    document.getElementById('p2-area').style.flex = 100 - warScore;
+    document.getElementById('p1-percent').innerText = warScore + '%';
+    document.getElementById('p2-percent').innerText = (100 - warScore) + '%';
+    SFX.click();
 
-    const p1 = document.getElementById('p1-area');
-    const p2 = document.getElementById('p2-area');
-    p1.style.flex = window.warScore;
-    p2.style.flex = 100 - window.warScore;
-
-    document.getElementById('p1-percent').innerText = window.warScore + "%";
-    document.getElementById('p2-percent').innerText = (100 - window.warScore) + "%";
-
-    playSound(clickSound);
-
-    if(window.warScore >= 100 || window.warScore <= 0) {
-        window.warActive = false;
-        const winner = window.warScore >= 100 ? "น้ำเงิน" : "แดง";
-        const winColor = window.warScore >= 100 ? "#2196f3" : "#f44336";
-        const loser = window.warScore >= 100 ? "แดง" : "น้ำเงิน";
-        showWarWinner(winner, winColor, loser);
+    if (warScore >= 100 || warScore <= 0) {
+        warActive = false;
+        const winner = warScore >= 100 ? 'น้ำเงิน' : 'แดง';
+        const winColor = warScore >= 100 ? '#1976d2' : '#d32f2f';
+        const loser = warScore >= 100 ? 'แดง' : 'น้ำเงิน';
+        SFX.result();
+        const container = document.getElementById('tap-war-container');
+        container.innerHTML = `
+            <div style="text-align:center; padding:18px; background:${winColor}; border-radius:14px; animation: bounce 0.5s infinite alternate;">
+                <div style="font-size:2.6rem;">👑</div>
+                <div style="font-size:1.5rem; font-weight:800; color:#fff;">ทีมสี${winner} ชนะ!</div>
+                <div style="font-size:1.1rem; color:#fff; margin-top:4px;">สี${loser} ดื่ม! 🍺</div>
+            </div>
+        `;
+        resultDisplay.innerText = `จบศึก! ทีมสี${winner} ชนะ`;
+        spinBtn.disabled = false;
     }
 }
 
-function showWarWinner(winner, color, loser) {
-    playSound(resultSound);
-    const container = document.getElementById('tap-war-container');
-    container.innerHTML = `
-        <div style="text-align:center; padding:20px; background:${color}; border-radius:15px; animation: bounce 0.5s infinite alternate;">
-            <div style="font-size:3rem; margin-bottom:10px;">👑</div>
-            <div style="font-size:1.8rem; font-weight:800; color:#fff;">ทีมสี${winner} ชนะ!</div>
-            <div style="font-size:1.2rem; color:#fff; margin-top:5px;">สี${loser} ดื่ม!</div>
-        </div>
-        ${getSkipButtonHTML()}
-    `;
-    resultDisplay.innerText = `จบศึก! สี${winner} เป็นฝ่ายชนะ`;
-    spinBtn.disabled = false;
+// =================== 8. ระบบ Modal, คลังคำท้า, Google Sheets & AI ===================
+function openModal(id) {
+    SFX.click();
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === 'historyModal') renderHistory();
+    if (id === 'deckModal') syncDeckUI();
+    el.classList.add('active');
+}
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
 }
 
-// =================== History ===================
-function openHistory() {
-    playSound(clickSound);
-    historyModal.classList.add('active');
+function renderHistory() {
     if (history.length === 0) {
-        historyListDisplay.innerHTML = '<li style="text-align:center; padding:20px;">ยังไม่มีประวัติ</li>';
+        historyListDisplay.innerHTML = '<li style="text-align:center; padding:24px; color:#888;">ยังไม่มีประวัติการสุ่ม</li>';
         return;
     }
-    historyListDisplay.innerHTML = history.map(h => `<li class="history-item"><span class="history-tag" style="background:${h.color}">${h.c}</span><span style="flex:1;">${h.t}</span></li>`).join("");
+    historyListDisplay.innerHTML = history.map(h => `
+        <li class="history-item">
+            <span class="history-tag" style="background:${h.color || '#00e676'}">${escapeHTML(h.c)}</span>
+            <span style="flex:1;">${escapeHTML(h.t)}</span>
+        </li>
+    `).join('');
 }
-function closeHistory() { historyModal.classList.remove('active'); }
-historyModal.addEventListener('click', (e) => { if (e.target === historyModal) closeHistory(); });
 
-// เริ่มต้นตั้งค่า questionsPerBatch แรก
-questionsPerBatch = Math.random() < 0.5 ? 5 : 6;
+function syncDeckUI() {
+    document.getElementById('proc-toggle').checked = useProcedural;
+    document.getElementById('players-input').value = playerNames.join(', ');
+    document.getElementById('gemini-key-input').value = safeStorageGet(STORAGE_KEYS.APIKEY, '');
+    updateDeckSummary();
+}
+
+// บันทึกโหมดสุ่มอัตโนมัติ + ชื่อเพื่อน
+document.getElementById('save-players-btn').onclick = () => {
+    useProcedural = document.getElementById('proc-toggle').checked;
+    const raw = document.getElementById('players-input').value;
+    playerNames = raw.split(',').map(s => s.trim()).filter(Boolean);
+    safeStorageSet(STORAGE_KEYS.PROC, useProcedural);
+    safeStorageSet(STORAGE_KEYS.PLAYERS, playerNames);
+    updateCountDisplay();
+    updateDeckSummary();
+    showToast('✅ บันทึกการตั้งค่าแล้ว!');
+};
+
+// วางคำท้าเพิ่มเองทีละบรรทัด
+document.getElementById('add-custom-btn').onclick = () => {
+    const ta = document.getElementById('custom-lines-input');
+    const lines = ta.value.split('\n').map(l => l.trim()).filter(Boolean);
+    const status = document.getElementById('custom-status');
+    if (lines.length === 0) {
+        status.innerText = 'กรุณาพิมพ์อย่างน้อย 1 บรรทัด';
+        return;
+    }
+    const newItems = lines.map(t => ({ t, c: 'เพิ่มเอง', color: '#00e676' }));
+    customQuestions = [...newItems, ...customQuestions];
+    questionPool.push(...newItems);
+    safeStorageSet(STORAGE_KEYS.CUSTOM, customQuestions);
+    ta.value = '';
+    status.innerText = `เพิ่มสำเร็จ ${newItems.length} ข้อ!`;
+    updateCountDisplay();
+    updateDeckSummary();
+    showToast(`➕ เพิ่มคำท้า ${newItems.length} ข้อแล้ว`);
+};
+
+document.getElementById('clear-custom-btn').onclick = () => {
+    customQuestions = [];
+    safeStorageSet(STORAGE_KEYS.CUSTOM, []);
+    rebuildQuestionPool();
+    document.getElementById('custom-status').innerText = 'ล้างคำท้าที่เพิ่มเองเรียบร้อย';
+    showToast('🗑️ ล้างคำท้าที่เพิ่มเองแล้ว');
+};
+
+// นำเข้าจาก Google Sheets CSV หรือ JSON URL
+document.getElementById('import-url-btn').onclick = async () => {
+    const url = document.getElementById('sheet-url-input').value.trim();
+    const status = document.getElementById('custom-status');
+    if (!url) { status.innerText = 'กรุณาวางลิงก์ CSV หรือ JSON'; return; }
+
+    status.innerText = '⏳ กำลังดึงข้อมูล...';
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('โหลดลิงก์ไม่สำเร็จ');
+        const text = await res.text();
+        let imported = [];
+
+        if (text.trim().startsWith('[') || text.trim().startsWith('{')) {
+            const data = JSON.parse(text);
+            const arr = Array.isArray(data) ? data : (data.questions || []);
+            imported = arr.map(x => typeof x === 'string'
+                ? { t: x, c: 'นำเข้า', color: '#42a5f5' }
+                : { t: x.t || x.text || '', c: x.c || 'นำเข้า', color: x.color || '#42a5f5' }
+            ).filter(x => x.t);
+        } else {
+            // Parse CSV (คอลัมน์แรก = คำท้า, คอลัมน์สองถ้ามี = หมวดหมู่)
+            imported = text.split(/\r?\n/).map(line => {
+                const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                if (!cols[0] || cols[0].toLowerCase() === 'question' || cols[0] === 'คำถาม') return null;
+                return { t: cols[0], c: cols[1] || 'ชีต', color: '#42a5f5' };
+            }).filter(Boolean);
+        }
+
+        if (imported.length === 0) throw new Error('ไม่พบข้อความคำท้าในลิงก์นี้');
+        customQuestions = [...imported, ...customQuestions];
+        questionPool.push(...imported);
+        safeStorageSet(STORAGE_KEYS.CUSTOM, customQuestions);
+        status.innerText = `✅ ดึงเข้ากองสำเร็จ ${imported.length} ข้อ!`;
+        updateCountDisplay();
+        updateDeckSummary();
+    } catch (err) {
+        status.innerText = `❌ ผิดพลาด: ${err.message}`;
+    }
+};
+
+// AI เสกคำท้า (Optional Gemini API)
+document.getElementById('ai-generate-btn').onclick = async () => {
+    const apiKey = document.getElementById('gemini-key-input').value.trim();
+    const vibe = document.getElementById('ai-vibe-select').value;
+    const status = document.getElementById('ai-status');
+    const btn = document.getElementById('ai-generate-btn');
+
+    if (!apiKey) {
+        status.innerText = 'กรุณาใส่ Gemini API Key ก่อนใช้งานปุ่มนี้';
+        return;
+    }
+    safeStorageSet(STORAGE_KEYS.APIKEY, apiKey);
+    btn.disabled = true;
+    status.innerText = '🤖 กำลังให้ AI คิดคำท้า 20 ข้อ...';
+
+    const prompt = `สร้างคำถามหรือคำท้าทายสำหรับเล่นเกมวงเหล้าปาร์ตี้กับเพื่อนคนไทยจำนวน 20 ข้อ แนว "${vibe}" สั้น กระชับ ฮาๆ ไม่ซ้ำซาก ตอบกลับเป็น JSON Array เท่านั้น รูปแบบ [{"t":"ข้อความคำท้า","c":"หมวดหมู่สั้นๆ"}] ห้ามมีข้อความอื่นนอก JSON`;
+
+    try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+            })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} (เช็ค API Key อีกครั้ง)`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const parsed = JSON.parse(rawText);
+        const palette = ['#ff6b6b', '#51cf66', '#ffd43b', '#74c0fc', '#f06595', '#cc5de8'];
+
+        const added = parsed
+            .filter(x => x && x.t)
+            .map((x, i) => ({
+                t: String(x.t).trim(),
+                c: String(x.c || 'AI').slice(0, 12),
+                color: palette[i % palette.length]
+            }));
+
+        if (added.length === 0) throw new Error('AI ไม่ได้ส่งข้อมูลกลับมา');
+        customQuestions = [...added, ...customQuestions];
+        questionPool.push(...added);
+        safeStorageSet(STORAGE_KEYS.CUSTOM, customQuestions);
+        status.innerText = `✨ เพิ่มคำท้าจาก AI สำเร็จ ${added.length} ข้อ!`;
+        updateCountDisplay();
+        updateDeckSummary();
+        showToast(`🤖 เสกคำท้าเพิ่ม ${added.length} ข้อแล้ว!`);
+    } catch (err) {
+        status.innerText = `❌ ไม่สำเร็จ: ${err.message}`;
+    } finally {
+        btn.disabled = false;
+    }
+};
+
+document.getElementById('reset-deck-btn').onclick = () => {
+    gamePool = [...allSpecialGames];
+    gameRound = 1;
+    totalSpins = 0;
+    questionCountInBatch = 0;
+    rebuildQuestionPool();
+    updateRoundBadge(true);
+    showToast('🔄 รีเซ็ตกองไพ่ทั้งหมดแล้ว');
+};
+
+// Event Bindings
+soundToggle.onclick = () => {
+    soundEnabled = !soundEnabled;
+    soundToggle.innerText = soundEnabled ? '🔊 เสียง' : '🔇 ปิดเสียง';
+    soundToggle.style.opacity = soundEnabled ? '1' : '0.5';
+    if (soundEnabled) SFX.click();
+};
+settingsBtn.onclick = () => openModal('deckModal');
+quickDeckBtn.onclick = () => openModal('deckModal');
+historyBtn.onclick = () => openModal('historyModal');
+spinBtn.onclick = startSpin;
+
+document.querySelectorAll('.close-modal').forEach(btn => {
+    btn.onclick = () => closeModal(btn.dataset.close);
+});
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+    });
+});
+
+// Init
+rebuildQuestionPool();
 updateRoundBadge(true);
 </script>
 
